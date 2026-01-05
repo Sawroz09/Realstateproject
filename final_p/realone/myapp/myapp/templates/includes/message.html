@@ -1,0 +1,9 @@
+
+{% block content %}
+  <h2>Send Message to {{ receiver.get_full_name }}</h2>
+  <form method="POST">
+    {% csrf_token %}
+    <textarea name="message" rows="5" cols="60" placeholder="Type your message here..." required></textarea><br><br>
+    <button type="submit">Send</button>
+  </form>
+{% endblock %}

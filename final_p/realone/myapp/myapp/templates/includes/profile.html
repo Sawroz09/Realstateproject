@@ -1,0 +1,454 @@
+{% load static %}
+  <title>User Profile - Sajilo Karobar</title>
+<style>
+  :root {
+    --bg-color: #f9fafb;
+    --container-bg: linear-gradient(135deg, #ffffff, #f9fafb);
+    --text-color: #34495e;
+    --input-bg: #fff;
+    --input-border: #bdc3c7;
+    --input-focus-border: #667eea;
+    --input-focus-shadow: rgba(102, 126, 234, 0.4);
+    --button-bg: linear-gradient(135deg, #667eea, #764ba2);
+    --button-shadow: rgba(102, 126, 234, 0.3);
+    --header-text-gradient: linear-gradient(135deg, #667eea, #764ba2);
+    --profile-border: #667eea;
+    --profile-shadow: rgba(102, 126, 234, 0.3);
+  }
+
+  .dark-theme {
+    --bg-color: #181a1b;
+    --container-bg: #1f1f1f;
+    --text-color: #e0e0e0;
+    --input-bg: #2a2a2a;
+    --input-border: #555;
+    --input-focus-border: #a084e8;
+    --input-focus-shadow: rgba(160, 132, 232, 0.6);
+    --button-bg: linear-gradient(135deg, #a084e8, #7f5af0);
+    --button-shadow: rgba(160, 132, 232, 0.4);
+    --header-text-gradient: none;
+    --profile-border: #a084e8;
+    --profile-shadow: rgba(160, 132, 232, 0.4);
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: Arial, sans-serif;
+  }
+
+  .profile-wrapper {
+    max-width: 800px;
+    margin: 130px auto;
+    background: var(--container-bg);
+    border-radius: 20px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .profile-header {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    padding: 25px;
+    background: var(--header-text-gradient);
+    -webkit-background-clip: text;
+    color: transparent;
+    position: relative;
+  }
+
+  .button-group {
+    position: absolute;
+    top: 25px;
+    right: 25px;
+  }
+
+  .btn-toggle {
+    padding: 8px 16px;
+    border-radius: 10px;
+    background: var(--button-bg);
+    color: #fff;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 6px 15px var(--button-shadow);
+  }
+
+  .profile-content {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 30px;
+    gap: 30px;
+  }
+
+  .profile-picture-panel {
+    flex: 1;
+    text-align: center;
+  }
+
+  .profile-picture-panel img {
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    border: 5px solid var(--profile-border);
+    box-shadow: 0 8px 25px var(--profile-shadow);
+    object-fit: cover;
+  }
+
+  .profile-form-panel {
+    flex: 2;
+  }
+
+  .input-group {
+    margin-bottom: 20px;
+  }
+
+  .input-group label {
+    font-weight: 600;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+ /* Dropdown-style Edit Form */
+#editFormWrapper {
+  position: fixed;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.95);
+  background: var(--container-bg);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  border-radius: 15px;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s ease;
+  z-index: 999;
+  width: 800px;
+  max-width: 95vw;
+}
+
+#editFormWrapper.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  pointer-events: auto;
+}
+
+/* Close Button */
+.edit-close-btn {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  font-size: 1.5rem;
+  background: none;
+  border: none;
+  color: var(--text-color);
+  cursor: pointer;
+  z-index: 1001;
+  font-weight: bold;
+}
+
+.edit-close-btn:hover {
+  color: #e74c3c;
+}
+
+
+  .edit-form-content {
+    display: flex;
+    padding: 30px;
+    gap: 30px;
+    flex-wrap: wrap;
+  }
+
+  .edit-left-panel {
+    flex: 2;
+  }
+
+  .edit-right-panel {
+    flex: 1;
+    text-align: center;
+  }
+
+  .edit-profile-picture {
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 5px solid var(--profile-border);
+    object-fit: cover;
+    box-shadow: 0px 8px 25px var(--profile-shadow);
+    margin-bottom: 15px;
+  }
+
+  .upload-label {
+    font-weight: 600;
+    margin-bottom: 5px;
+    display: block;
+    color: var(--text-color);
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    font-weight: 600;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--input-border);
+    background: var(--input-bg);
+    color: var(--text-color);
+  }
+
+  .form-group input:focus {
+    border-color: var(--input-focus-border);
+    box-shadow: 0 0 8px var(--input-focus-shadow);
+    outline: none;
+  }
+
+  .save-button {
+    background: var(--button-bg);
+    color: #fff;
+    padding: 12px 24px;
+    font-weight: bold;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    margin-top: 10px;
+    box-shadow: 0 8px 25px var(--button-shadow);
+  }
+
+  .save-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px var(--button-shadow);
+  }
+
+  @media (max-width: 768px) {
+    .edit-form-content {
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    #editFormWrapper {
+      left: 5%;
+      right: 5%;
+      width: auto;
+    }
+  }
+  .upload-button-wrapper {
+  margin-top: 10px;
+}
+
+.custom-upload-btn {
+  display: inline-block;
+  padding: 10px 20px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  background: var(--button-bg);
+  color: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0px 6px 15px var(--button-shadow);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.custom-upload-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0px 10px 20px var(--button-shadow);
+}
+body.dark-theme {
+      background-color: #121212;
+      color: #e0e0e0;
+    }
+    body.dark-theme nav,
+    body.dark-theme .dropdown,
+    body.dark-theme .hamburger-dropdown {
+      background-color: #1c1c1c !important;
+      color: #eee !important;
+    }
+    body.dark-theme a {
+      color: #8ad;
+    }
+    body.dark-theme input,
+    body.dark-theme textarea {
+      background-color: #2a2a2a;
+      color: #eee;
+      border: 1px solid #444;
+    }
+    body.dark-theme .alert {
+      background-color: #222;
+      color: #ddd;
+      border-color: #444;
+    }
+    body.dark-theme #property-detail-container {
+      background: #2a2a2a;
+      color: #e0e0e0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .navbar-wrapper {
+       position: fixed;
+       top: 0;
+       left: 0;
+       right: 0;
+       z-index: 1000;
+    }
+</style>
+  <!-- Navbar -->
+   <div class="navbar-wrapper">
+  {% include 'includes/navbar.html' %}
+   </div>
+  {% if messages %}
+  <div style="max-width: 800px; margin: 40px auto;">
+    {% for message in messages %}
+      {% comment %} <div class="message-container" style="
+        
+      ">
+        {{ message }}
+      </div> {% endcomment %}
+    {% endfor %}
+  </div>
+{% endif %}
+
+<!-- Profile Display -->
+<div class="profile-wrapper" id="profileWrapper">
+  <div class="profile-header">
+    Profile Details
+    <div class="button-group">
+  <button id="editToggleBtn" class="btn-toggle" type="button">Edit Details</button>
+</div>
+  </div>
+
+  <div class="profile-content">
+    <div class="profile-picture-panel">
+     <img src="{% if user.userprofile.profile_picture %}{{ user.userprofile.profile_picture.url }}{% else %}{% static 'images/pp.svg' %}{% endif %}"
+     alt="Profile Picture"
+     class="edit-profile-picture">
+
+    </div>
+    <div class="profile-form-panel">
+      <div class="input-group">
+        <label>Full Name:</label>
+        <div>{{ user.get_full_name }}</div>
+      </div>
+      <div class="input-group">
+        <label>Email:</label>
+        <div>{{ user.email }}</div>
+      </div>
+      <div class="input-group">
+        <label>Description:</label>
+        <div>{{ user.userprofile.description|default:"No description provided." }}</div>
+      </div>
+      <div class="input-group">
+        <label>Joined Since:</label>
+        <div>{{ user.date_joined|date:"F j, Y" }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Form (Hidden by Default) -->
+
+
+<!-- Overlapping Dropdown Edit Form -->
+<!-- Overlapping Dropdown Edit Form -->
+<div id="editFormWrapper">
+  <button class="edit-close-btn" id="editCloseBtn">&times;</button>
+  <h2 style="text-align:center; padding:40px">Edit Profile</h2>
+
+  <form method="POST" enctype="multipart/form-data" action="{% url 'edit_profile' %}">
+    {% csrf_token %}
+    <div class="edit-form-content">
+
+      <!-- Right: Picture Upload -->
+      <div class="edit-right-panel">
+        <img id="editPreviewImage"
+             src="{% if user.userprofile.profile_picture %}{{ user.userprofile.profile_picture.url }}{% else %}{% static 'images/pp.svg' %}{% endif %}"
+             alt="Profile Picture"
+             class="edit-profile-picture">
+        <div class="upload-button-wrapper">
+          <input type="file" id="profile_picture" name="profile_picture" accept="image/*" hidden>
+          <label for="profile_picture" class="custom-upload-btn">📷 Change Photo</label>
+        </div>
+      </div>
+
+      <!-- Left: Form Fields -->
+      <div class="edit-left-panel">
+        <div class="form-group">
+          <label for="full_name">Full Name</label>
+          <input id="full_name" name="full_name" type="text" value="{{ user.first_name }}{% if user.last_name %} {{ user.last_name }}{% endif %}" required>
+
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" style="width: 500px;" height="350px">{{ user.userprofile.description|default:'' }}</textarea>
+
+        </div>
+
+        <button type="submit" class="save-button">Save Changes</button>
+      </div>
+
+    </div>
+  </form>
+</div>
+
+
+
+
+  </div>
+</div>
+
+
+    <!-- Left: Form Fields -->
+  
+
+    <!-- Right: Picture Upload -->
+ 
+
+<!-- Footer -->
+{% include 'includes/footer.html' %}
+
+<!-- JS to toggle edit form -->
+<script>
+  const editForm = document.getElementById("editFormWrapper");
+const editToggleBtn = document.getElementById("editToggleBtn");
+const closeBtn = document.getElementById("editCloseBtn");
+
+editToggleBtn.addEventListener("click", () => {
+  editForm.classList.toggle("show");
+});
+
+if (closeBtn) {
+  closeBtn.addEventListener("click", () => {
+    editForm.classList.remove("show");
+  });
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    editForm.classList.remove("show");
+  }
+});
+const profileInput = document.getElementById('profile_picture');
+  const previewImg = document.getElementById('editPreviewImage');
+
+  profileInput.addEventListener('change', function(event) {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        previewImg.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+</script>
+<script>
+  setTimeout(() => {
+    document.querySelectorAll('.message-container').forEach(el => el.style.display = 'none');
+  }, 3000);
+</script>

@@ -1,0 +1,426 @@
+{% extends 'post.html' %}
+
+{% block content %}
+<style>
+  body.dark-theme {
+    background-color: #121212;
+    color: #e0e0e0;
+  }
+
+  body.dark-theme h2 {
+    color: #e0e0e0 !important;
+    border-bottom-color: #00aaff !important;
+  }
+
+  body.dark-theme div[style*="background-color:#f9f9f9"] {
+    background-color: #1a1a1a !important;
+  }
+
+  body.dark-theme div[style*="background:#fff"] {
+    background: #1e1e1e !important;
+    color: #ccc !important;
+    box-shadow: 0 0 10px rgba(255 255 255 / 0.1) !important;
+  }
+
+  body.dark-theme div[style*="font-size:0.9rem; color:#555"] {
+    color: #bbb !important;
+  }
+
+  body.dark-theme strong {
+    color: #ccc !important;
+  }
+
+  body.dark-theme span[style*="color:green"] {
+    color: #28a745 !important;
+  }
+  body.dark-theme span[style*="color:red"] {
+    color: #ff6b6b !important;
+  }
+
+  body.dark-theme button {
+    background-color: #0056b3 !important;
+  }
+  body.dark-theme button:hover {
+    background-color: #007bff !important;
+  }
+
+  /* Toggle switch background in dark theme */
+  body.dark-theme span[style*="background-color:#ccc"] {
+    background-color: #555 !important;
+  }
+  body.dark-theme span[style*="background-color:#dc3545"] {
+    background-color: #ff6b6b !important;
+  }
+
+  /* Modal backgrounds */
+  body.dark-theme #custom-alert,
+  body.dark-theme #edit-modal {
+    background-color: #2a2a2a !important;
+    color: #e0e0e0 !important;
+  }
+
+  body.dark-theme #alert-overlay,
+  body.dark-theme #edit-overlay {
+    background-color: rgba(0,0,0,0.7) !important;
+  }
+
+  /* Input fields in edit modal */
+  body.dark-theme #edit-price,
+  body.dark-theme #edit-size {
+    background-color: #333 !important;
+    color: #eee !important;
+    border: 1px solid #555 !important;
+  }
+</style>
+
+<!-- Main Page Header -->
+<h2 style="
+    font-size:28px;
+    font-weight:bold;
+    font-family: Arial, sans-serif;
+    color:#333;
+    text-align:center;
+    margin:30px 0 20px 0;
+    padding:10px;
+    border-bottom:3px solid #007BFF;
+    display:inline-block;">
+    My Active Properties
+</h2>
+
+{% if properties %}
+<!-- Main Container for All Properties -->
+<div style="
+    max-width:1300px;
+    margin:0px 20px;
+    padding:20px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:60px;
+    justify-content:flex-start;
+    align-items:flex-start;
+    background-color:#f9f9f9;
+    border-radius:12px;">
+    {% for property in properties %}
+        {% if property.sold_status == 0 %}
+
+        <!-- ALERT MODALS -->
+        <div id="custom-alert" style="
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 9999;
+            background: white;
+            padding: 25px 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.3);
+            width: 400px;
+            max-width: 90%;
+            text-align: center;
+            font-family: Arial, sans-serif;">
+            <p id="alert-message" style="font-size: 1rem; margin-bottom: 20px;">
+                Are you sure you want to mark this property as SOLD? This action cannot be undone.
+            </p>
+            <div style="display: flex; justify-content: center; gap: 20px;">
+                <button id="confirm-yes" style="padding: 8px 16px; background-color: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                    Yes
+                </button>
+                <button id="confirm-no" style="padding: 8px 16px; background-color: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                    Cancel
+                </button>
+            </div>
+        </div>
+        <div id="alert-overlay" style="
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 9998;">
+        </div>
+
+        <!-- Property Card -->
+        <div style="
+            flex:0 0 300px;
+            border-radius:12px;
+            overflow:hidden;
+            box-shadow:0px 4px 15px rgba(0,0,0,.1);
+            font-family: Arial, sans-serif;
+            background:#fff;
+            display:flex;
+            flex-direction:column;">
+            
+            <!-- Thumbnail -->
+            <div style="width:100%; height:180px; overflow:hidden;">
+                <img src="{{ property.thumbnail_image.url }}" alt="{{ property.title }}" style="width:100%; height:100%; object-fit:cover;" />
+            </div>
+
+            <!-- Details -->
+            <div style="padding:15px;">
+                <h3 style="font-size:1.2rem; font-weight:bold; margin:0 0 8px 0;">
+                    {{ property.title }}
+                </h3>
+                <div style="font-size:0.9rem; color:#555;">
+                    <div><strong>Purpose:</strong> {{ property.purpose }}</div>
+                    <div><strong>Category:</strong> {{ property.category }}</div>
+                    <div><strong>Address:</strong> {{ property.address }}</div>
+                    <div><strong>Size:</strong> {{ property.size }} {{ property.size_unit }}</div>
+                    <div><strong>Price:</strong> Rs. {{ property.price }}</div>
+                    <div><strong>Posted:</strong> {{ property.posted_at }}</div>
+                </div>
+            </div>
+
+            <!-- Status -->
+            <div style="padding:0 15px 10px 15px;">
+                <span style="font-weight:bold; font-size:0.9rem;">
+                    Status:
+                    <span style="color:{% if property.sold_status %}red{% else %}green{% endif %};
+                                 font-weight:bold;">
+                        {% if property.sold_status %}Sold{% else %}Available{% endif %}
+                    </span>
+                </span>
+            </div>
+
+            <!-- Toggle & Edit Buttons -->
+            <div style="padding:0 15px 15px 15px; display:flex; align-items:center; gap:12px;">
+                <label style="position:relative; display:inline-block; width:50px; height:26px; cursor:pointer;">
+                    <input 
+                        type="checkbox" 
+                        {% if property.sold_status %}checked{% endif %} 
+                        style="opacity:0; width:0; height:0;"
+                        onchange="toggleSoldStatus(this, {{ property.id }})"
+                    />
+                    <span style="
+                        position:absolute;
+                        top:0; left:0; right:0; bottom:0;
+                        background-color:{% if property.sold_status %}#dc3545{% else %}#ccc{% endif %};
+                        border-radius:34px;
+                        transition:background-color 0.3s;">
+                    </span>
+                    <span style="
+                        position:absolute;
+                        height:20px; width:20px;
+                        left:{% if property.sold_status %}26px{% else %}4px{% endif %};
+                        bottom:3px;
+                        background-color:white;
+                        border-radius:50%;
+                        transition:left 0.3s;
+                        box-shadow:0 0 2px rgba(0,0,0,0.2);
+                    "></span>
+                </label>
+
+                <span class="sold-label" style="font-weight:600; font-size:0.95rem; color:{% if property.sold_status %}#dc3545{% else %}#28a745{% endif %};">
+                    {% if property.sold_status %}Sold{% else %}Unsold{% endif %}
+                </span>
+
+                <button
+                    style="
+                        background-color: #007BFF;
+                        color: white;
+                        border: none;
+                        padding: 8px 16px;
+                        border-radius: 6px;
+                        cursor: pointer;
+                        font-size: 1rem;
+                        margin-left: auto;
+                        transition: background-color 0.3s ease;"
+                    onmouseover="this.style.backgroundColor='#0056b3';" 
+                    onmouseout="this.style.backgroundColor='#007BFF';"
+                    onclick="openEditModal({{ property.id }}, '{{ property.title|escapejs }}', {{ property.price }}, '{{ property.size|escapejs }}')"
+                >
+                    Edit
+                </button>
+            </div>
+
+            <!-- Video Section -->
+            {% if property.video %}
+            <div style="padding:10px 15px;">
+                <p style="font-size:0.9rem;"><strong>Video:</strong></p>
+                <video controls style="width:100%; border-radius:8px;">
+                    <source src="{{ property.video.url }}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+            {% endif %}
+
+            <!-- Supplementary Images Section -->
+            {% if property.supplementary_images %}
+            <div style="padding:10px 15px;">
+                <p style="font-size:0.9rem;"><strong>Supplementary Images:</strong></p>
+                <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                    {% for img_path in property.supplementary_images_list %}
+                    <img src="/media/{{ img_path|urlencode }}" alt="Supplementary" 
+                         style="width:80px; height:60px; object-fit:cover;" />
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+        </div> <!-- End Property Card -->
+        {% endif %}
+    {% endfor %}
+</div> <!-- End Main Container -->
+
+<!-- Edit Modal -->
+<div id="edit-modal" style="
+    display: none;
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10000;
+    background: white;
+    padding: 25px 30px;
+    border-radius: 10px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.3);
+    width: 400px;
+    max-width: 90%;
+    text-align: center;
+    font-family: Arial, sans-serif;
+">
+  <h3>Edit Property</h3>
+  <p id="edit-property-title" style="margin-bottom: 20px; font-weight: bold;"></p>
+  
+  <div style="text-align: left;">
+    <label for="edit-price">Price (Rs.):</label><br />
+    <input type="number" id="edit-price" style="width: 100%; padding: 6px; margin-bottom: 15px;" />
+    <label for="edit-size">Size:</label><br />
+    <input type="text" id="edit-size" style="width: 100%; padding: 6px; margin-bottom: 15px;" />
+  </div>
+
+  <div style="display: flex; justify-content: center; gap: 20px;">
+    <button id="save-edit" style="padding: 8px 16px; background-color: #007BFF; color: white; border: none; border-radius: 5px; cursor: pointer;">Save</button>
+    <button id="close-edit" style="padding: 8px 16px; background-color: #6c757d; color: white; border: none; border-radius: 5px; cursor: pointer;">Cancel</button>
+  </div>
+</div>
+
+<div id="edit-overlay" style="
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-color: rgba(0,0,0,0.5);
+    z-index: 9999;
+"></div>
+
+{% else %}
+<!-- No Properties Message -->
+<div style="text-align: center; font-size: 1.2rem; padding: 20px;">
+    No active properties available at the moment.
+</div>
+{% endif %}
+
+<!-- Scripts for Toggle Confirm/Cancel Logic -->
+<script>
+let pendingCheckbox = null;
+let pendingPropertyId = null;
+let pendingSoldStatus = null;
+
+function toggleSoldStatus(checkbox, propertyId) {
+    const isSold = checkbox.checked ? 1 : 0;
+    pendingCheckbox = checkbox;
+    pendingPropertyId = propertyId;
+    pendingSoldStatus = isSold;
+
+    document.getElementById('alert-message').textContent =
+        isSold
+            ? "Are you sure you want to mark this property as SOLD? This action cannot be undone."
+            : "Are you sure you want to mark this property as UNSOLD?";
+
+    document.getElementById('custom-alert').style.display = 'block';
+    document.getElementById('alert-overlay').style.display = 'block';
+}
+
+document.getElementById('confirm-yes').onclick = function () {
+    const checkbox = pendingCheckbox;
+    const propertyId = pendingPropertyId;
+    const isSold = pendingSoldStatus;
+
+    // Update label and toggle style immediately for UX
+    const card = checkbox.closest('div[style*="flex:0 0 300px"]');
+    const label = card.querySelector('.sold-label');
+    if (isSold) {
+        label.textContent = 'Sold';
+        label.style.color = '#dc3545';
+        checkbox.nextElementSibling.style.backgroundColor = '#dc3545';
+        checkbox.nextElementSibling.nextElementSibling.style.left = '26px';
+    } else {
+        label.textContent = 'Unsold';
+        label.style.color = '#28a745';
+        checkbox.nextElementSibling.style.backgroundColor = '#ccc';
+        checkbox.nextElementSibling.nextElementSibling.style.left = '4px';
+    }
+
+    fetch("{% url 'toggle_sold_status' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: JSON.stringify({ property_id: propertyId, sold_status: isSold })
+    })
+    .then(response => {
+        if (response.ok) {
+            window.location.reload();
+        } else {
+            alert("⚠️ Failed to update status.");
+            // Revert checkbox and label on failure
+            checkbox.checked = !isSold;
+        }
+    })
+    .catch(error => {
+        alert("❌ Error: " + error);
+        checkbox.checked = !isSold;
+    });
+    closeAlert();
+};
+
+document.getElementById('confirm-no').onclick = function () {
+    if (pendingCheckbox) {
+        pendingCheckbox.checked = !pendingCheckbox.checked;
+    }
+    closeAlert();
+};
+
+function closeAlert() {
+    document.getElementById('custom-alert').style.display = 'none';
+    document.getElementById('alert-overlay').style.display = 'none';
+}
+
+function openEditModal(id, title, price, size) {
+    // Show the modal & overlay
+    document.getElementById('edit-modal').style.display = 'block';
+    document.getElementById('edit-overlay').style.display = 'block';
+
+    // Set property title and fill inputs
+    document.getElementById('edit-property-title').textContent = title;
+    document.getElementById('edit-price').value = price;
+    document.getElementById('edit-size').value = size;
+
+    // Save button action
+    document.getElementById('save-edit').onclick = function () {
+        const newPrice = document.getElementById('edit-price').value;
+        const newSize = document.getElementById('edit-size').value;
+
+        // Example alert - replace with actual AJAX call to update
+        alert(`Property ${title} updated:\nPrice: Rs. ${newPrice}\nSize: ${newSize}`);
+
+        // TODO: Implement actual backend update via fetch/ajax here
+
+        closeEditModal();
+        // Optionally reload page or update UI dynamically
+    };
+
+    // Cancel button closes modal
+    document.getElementById('close-edit').onclick = closeEditModal;
+
+    // Close modal if clicked outside modal box (overlay)
+    document.getElementById('edit-overlay').onclick = closeEditModal;
+}
+
+function closeEditModal() {
+    document.getElementById('edit-modal').style.display = 'none';
+    document.getElementById('edit-overlay').style.display = 'none';
+}
+</script>
+
+{% endblock %}

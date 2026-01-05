@@ -1,0 +1,874 @@
+{% extends 'admin/base.html' %}
+{% block title %}Site Settings{% endblock %}
+
+{% block css %}
+<style>
+    :root {
+        /* Light theme variables */
+        --primary-color: #4f46e5;
+        --primary-hover: #3730a3;
+        --primary-light: #eef2ff;
+        --success-color: #10b981;
+        --success-bg: #d1fae5;
+        --success-text: #065f46;
+        --error-color: #ef4444;
+        --warning-color: #f59e0b;
+        
+        --background: #f8fafc;
+        --surface: #ffffff;
+        --surface-elevated: #ffffff;
+        --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        --card-shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        
+        --text-primary: #111827;
+        --text-secondary: #6b7280;
+        --text-muted: #9ca3af;
+        
+        --border-color: #e5e7eb;
+        --border-light: #f3f4f6;
+        --input-bg: #ffffff;
+
+
+        --input-border: #d1d5db;
+        --input-focus: #4f46e5;
+        --input-focus-shadow: rgba(79, 70, 229, 0.1);
+        --input-width: 100%;      /* Change this to e.g. 300px or 50% as needed */
+        --input-radius: 12px;  
+        --header-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --accent-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    }
+
+    [data-theme="dark"] {
+        /* Dark theme variables */
+        --primary-color: #6366f1;
+        --primary-hover: #4338ca;
+        --primary-light: #1e1b4b;
+        --success-color: #34d399;
+        --success-bg: #064e3b;
+        --success-text: #a7f3d0;
+        --error-color: #f87171;
+        --warning-color: #fbbf24;
+        
+        --background: #0f172a;
+        --surface: #1e293b;
+        --surface-elevated: #334155;
+        --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+        --card-shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+        
+        --text-primary: #f1f5f9;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        
+        --border-color: #475569;
+        --border-light: #334155;
+        --input-bg: #334155;
+        --input-border: #475569;
+        --input-focus: #6366f1;
+        --input-focus-shadow: rgba(99, 102, 241, 0.2);
+        
+        --header-gradient: linear-gradient(135deg, #4338ca 0%, #6366f1 100%);
+        --accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    }
+
+
+
+    .dark-theme {
+        /* Dark theme variables */
+        --primary-color: #6366f1;
+        --primary-hover: #4338ca;
+        --primary-light: #1e1b4b;
+        --success-color: #34d399;
+        --success-bg: #064e3b;
+        --success-text: #a7f3d0;
+        --error-color: #f87171;
+        --warning-color: #fbbf24;
+        
+        --background: #0f172a;
+        --surface: #1e293b;
+        --surface-elevated: #334155;
+        --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+        --card-shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.3);
+        
+        --text-primary: #f1f5f9;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        
+        --border-color: #475569;
+        --border-light: #334155;
+        --input-bg: #334155;
+        --input-border: #475569;
+        --input-focus: #6366f1;
+        --input-focus-shadow: rgba(99, 102, 241, 0.2);
+        
+        --header-gradient: linear-gradient(135deg, #4338ca 0%, #6366f1 100%);
+        --accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    }
+
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        background: var(--background);
+        transition: background-color 0.3s ease, color 0.3s ease;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        line-height: 1.6;
+    }
+
+    .settings-container {
+        margin: 130px auto 40px;
+        padding: 0 20px;
+        max-width: 800px;
+        position: relative;
+    }
+
+    /* Floating background elements */
+    .settings-container::before {
+        content: '';
+        position: absolute;
+        top: -100px;
+        left: -100px;
+        width: 300px;
+        height: 300px;
+        background: var(--accent-gradient);
+        border-radius: 50%;
+        opacity: 0.03;
+        z-index: -1;
+        animation: float 20s ease-in-out infinite;
+    }
+
+    .settings-container::after {
+        content: '';
+        position: absolute;
+        bottom: -150px;
+        right: -150px;
+        width: 400px;
+        height: 400px;
+        background: var(--primary-color);
+        border-radius: 50%;
+        opacity: 0.02;
+        z-index: -1;
+        animation: float 25s ease-in-out infinite reverse;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(180deg); }
+    }
+
+    .settings-card {
+        background: var(--surface);
+        border-radius: 20px;
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--border-light);
+    }
+
+    .settings-card:hover {
+        box-shadow: var(--card-shadow-hover);
+        transform: translateY(-2px);
+    }
+
+    .settings-header {
+        background: var(--header-gradient);
+        padding: 30px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .settings-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.1"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.1"/><circle cx="50" cy="10" r="0.5" fill="white" opacity="0.1"/><circle cx="90" cy="40" r="0.5" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        opacity: 0.3;
+    }
+
+    .settings-header h2 {
+        color: white;
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0;
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .settings-header i {
+        font-size: 24px;
+        opacity: 0.9;
+    }
+
+    .settings-body {
+        padding: 40px;
+    }
+
+    .form-group {
+        margin-bottom: 28px;
+        position: relative;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--text-primary);
+        font-size: 14px;
+        letter-spacing: 0.025em;
+        transition: color 0.3s ease;
+    }
+
+   .form-control {
+    width: var(--input-width);
+    padding: 14px 16px;
+    border: 1.5px solid var(--input-border);
+    border-radius: var(--input-radius);
+    font-size: 15px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font-family: inherit;
+    line-height: 1.5;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.form-control::placeholder {
+    color: var(--text-muted);
+    font-style: italic;
+    opacity: 0.7;
+}
+
+.form-control:focus {
+    border-color: var(--input-focus);
+    background: var(--surface-elevated);
+    outline: none;
+    box-shadow: 0 0 0 4px var(--input-focus-shadow), inset 0 1px 1px rgba(0, 0, 0, 0.05);
+    transform: translateY(-1px);
+}
+
+    .form-control:hover:not(:focus) {
+        border-color: var(--primary-color);
+        transform: translateY(-0.5px);
+    }
+
+    /* Custom file input styling */
+    .form-control[type="file"] {
+        display: none;
+        display:none;
+    }
+input[type="file"] {
+    display: none;
+    width:100%;
+}
+input[type="text"] {
+    width: 100% !important;
+    padding: 14px 16px;
+    font-size: 16px;
+    border: 1.8px solid #ccc;
+    border-radius: 12px;
+    background-color: #fff;
+    color: #333;
+    font-family: 'Inter', system-ui, sans-serif;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    outline: none;
+    /* Prevent zoom on iOS */
+    font-size: 16px;
+}
+
+input[type="text"]::placeholder {
+    color: #999;
+    font-style: italic;
+    opacity: 0.8;
+    transition: opacity 0.3s ease;
+}
+
+input[type="text"]:focus {
+    border-color: #4f46e5; /* your primary color */
+    box-shadow: 0 0 6px 2px rgba(79, 70, 229, 0.3);
+    background-color: #f9faff;
+    transform: translateY(-1px);
+}
+
+input[type="text"]:hover:not(:focus) {
+    border-color: #7c3aed; /* a nice purple shade */
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+}
+
+/* Dark Theme Support */
+.dark-theme input,
+.dark-theme textarea,
+.dark-theme select {
+    background-color: #1e1e1e;
+    color: #ffffff;
+    border: 1px solid #444;
+}
+
+.dark-theme input::placeholder,
+.dark-theme textarea::placeholder {
+    color: #bbbbbb;
+}
+
+/* For custom file inputs */
+.dark-theme .file-upload-btn {
+    background-color: #333;
+    color: #fff;
+    border: 1px solid #555;
+}
+    .file-upload-wrapper {
+        position: relative;
+        
+    }
+
+    .file-upload-btn {
+        
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 20px;
+        background: var(--primary-light);
+        border: 2px dashed var(--input-border);
+        border-radius: 12px;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        font-size: 14px;
+        font-weight: 500;
+        min-width: 160px;
+        justify-content: center;
+    }
+
+    .file-upload-btn:hover {
+        border-color: var(--primary-color);
+        background: var(--input-focus-shadow);
+        color: var(--primary-color);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
+    }
+
+    .file-upload-btn i {
+        font-size: 16px;
+    }
+
+    .file-name-display {
+        margin-top: 8px;
+        padding: 8px 12px;
+        background: var(--surface-elevated);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 13px;
+        color: var(--text-secondary);
+        display: none;
+    }
+
+    .file-name-display.show {
+        display: block;
+        animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-5px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Textarea specific styling */
+    .form-control[rows] {
+        resize: vertical;
+        min-height: 120px;
+        font-family: inherit;
+    }
+
+    .current-logo {
+        text-align: center;
+        margin: 30px 0;
+        padding: 24px;
+        background: var(--primary-light);
+        border-radius: 16px;
+        border: 1px solid var(--border-light);
+        transition: all 0.3s ease;
+    }
+
+    .current-logo:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--card-shadow);
+    }
+
+    .current-logo label {
+        color: var(--text-secondary);
+        font-weight: 600;
+        margin-bottom: 16px !important;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .current-logo img {
+        max-height: 120px;
+        max-width: 250px;
+        border-radius: 12px;
+        border: 2px solid var(--border-color);
+        padding: 8px;
+        background: var(--surface);
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .current-logo img:hover {
+        transform: scale(1.05);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-submit {
+        background: var(--accent-gradient);
+        color: white;
+        padding: 16px 32px;
+        border: none;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 20px;
+        box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+        position: relative;
+        overflow: hidden;
+        letter-spacing: 0.025em;
+        
+    }
+
+    .btn-submit::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(79, 70, 229, 0.4);
+    }
+
+    .btn-submit:hover::before {
+        left: 100%;
+    }
+
+    .btn-submit:active {
+        transform: translateY(0);
+        box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+    }
+
+    .success-message {
+        background: var(--success-bg);
+        color: var(--success-text);
+        padding: 16px 20px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-left: 4px solid var(--success-color);
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.1);
+        animation: slideInDown 0.5s ease-out;
+    }
+
+    @keyframes slideInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .error-message {
+        color: var(--error-color);
+        font-size: 13px;
+        margin-top: 6px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        animation: shake 0.5s ease-in-out;
+    }
+
+    .error-message::before {
+        content: '⚠';
+        font-size: 12px;
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-2px); }
+        75% { transform: translateX(2px); }
+    }
+
+    /* Enhanced mobile responsiveness */
+    @media (max-width: 768px) {
+        .settings-container {
+            margin-top: 100px;
+            padding: 0 16px;
+        }
+
+        .settings-header {
+            padding: 24px 20px;
+        }
+
+        .settings-header h2 {
+            font-size: 24px;
+        }
+
+        .settings-body {
+            padding: 24px 20px;
+        }
+
+        .form-control {
+            padding: 12px 14px;
+            font-size: 16px; /* Prevents zoom on iOS */
+        }
+
+        .btn-submit {
+            width: 100%;
+            justify-content: center;
+            padding: 14px 24px;
+        }
+
+        .current-logo img {
+            max-width: 200px;
+            max-height: 100px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .settings-header h2 {
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+    }
+
+    /* Focus indicators for accessibility */
+    .form-control:focus-visible,
+    .btn-submit:focus-visible {
+        outline: 2px solid var(--primary-color);
+        outline-offset: 2px;
+    }
+
+    /* Reduced motion preferences */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+        
+        .settings-container::before,
+        .settings-container::after {
+            animation: none;
+        }
+    }
+
+    /* High contrast mode support */
+    @media (prefers-contrast: high) {
+        :root {
+            --border-color: #000000;
+            --input-border: #000000;
+            --text-secondary: #000000;
+        }
+        
+        [data-theme="dark"] {
+            --border-color: #ffffff;
+            --input-border: #ffffff;
+            --text-secondary: #ffffff;
+        }
+    }
+
+    /* Print styles */
+    @media print {
+        .settings-container {
+            margin: 0;
+            box-shadow: none;
+        }
+        
+        .settings-card {
+            box-shadow: none;
+            border: 1px solid #000;
+        }
+        
+        .settings-header {
+            background: #f0f0f0 !important;
+            color: #000 !important;
+        }
+        
+        .btn-submit {
+            display: none;
+        }
+    }
+
+
+    textarea {
+    width: 100% !important;
+    min-height: 140px;
+    padding: 14px 16px;
+    font-size: 16px;
+    border: 1.8px solid #ccc;
+    border-radius: 12px;
+    background-color: #fff;
+    color: #333;
+    font-family: 'Inter', system-ui, sans-serif;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    outline: none;
+    resize: vertical; /* allow vertical resizing only */
+}
+
+textarea::placeholder {
+    color: #999;
+    font-style: italic;
+    opacity: 0.8;
+    transition: opacity 0.3s ease;
+}
+
+textarea:focus {
+    border-color: #4f46e5; /* your primary color */
+    box-shadow: 0 0 6px 2px rgba(79, 70, 229, 0.3);
+    background-color: #f9faff;
+    transform: translateY(-1px);
+}
+
+textarea:hover:not(:focus) {
+    border-color: #7c3aed;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+}
+input[type="url"] {
+    width: 100% !important;
+    padding: 14px 16px;
+    font-size: 16px;
+    border: 1.8px solid #ccc;
+    border-radius: 12px;
+    background-color: #fff;
+    color: #333;
+    font-family: 'Inter', system-ui, sans-serif;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    outline: none;
+}
+
+input[type="url"]::placeholder {
+    color: #999;
+    font-style: italic;
+    opacity: 0.8;
+    transition: opacity 0.3s ease;
+}
+
+input[type="url"]:focus {
+    border-color: #4f46e5; /* primary color */
+    box-shadow: 0 0 6px 2px rgba(79, 70, 229, 0.3);
+    background-color: #f9faff;
+    transform: translateY(-1px);
+}
+
+input[type="url"]:hover:not(:focus) {
+    border-color: #7c3aed;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+}
+
+
+
+/* Dark theme support */
+.dark-theme input[type="url"] {
+    background-color: #334155;          /* dark input bg */
+    color: #f1f5f9;                     /* light text */
+    border: 1.8px solid #475569;        /* dark border */
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+}
+
+.dark-theme input[type="url"]::placeholder {
+    color: #94a3b8;
+    opacity: 0.8;
+}
+
+.dark-theme input[type="url"]:focus {
+    border-color: #6366f1;              /* dark theme focus color */
+    box-shadow: 0 0 6px 2px rgba(99, 102, 241, 0.3);
+    background-color: #1e293b;          /* darker bg on focus */
+    color: #f1f5f9;
+}
+
+.dark-theme input[type="url"]:hover:not(:focus) {
+    border-color: #8b5cf6;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.6);
+}
+
+
+/* Light theme (default) */
+input[type="email"] {
+    width: 100% !important;
+    padding: 14px 16px;
+    font-size: 16px;
+    border: 1.8px solid #ccc;
+    border-radius: 12px;
+    background-color: #fff;
+    color: #333;
+    font-family: 'Inter', system-ui, sans-serif;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease, color 0.3s ease;
+    outline: none;
+}
+
+input[type="email"]::placeholder {
+    color: #999;
+    font-style: italic;
+    opacity: 0.8;
+    transition: opacity 0.3s ease;
+}
+
+input[type="email"]:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 6px 2px rgba(79, 70, 229, 0.3);
+    background-color: #f9faff;
+    transform: translateY(-1px);
+}
+
+input[type="email"]:hover:not(:focus) {
+    border-color: #7c3aed;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+}
+
+/* Dark theme */
+.dark-theme input[type="email"] {
+    background-color: #334155;
+    color: #f1f5f9;
+    border: 1.8px solid #475569;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+}
+
+.dark-theme input[type="email"]::placeholder {
+    color: #94a3b8;
+    opacity: 0.8;
+}
+
+.dark-theme input[type="email"]:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 6px 2px rgba(99, 102, 241, 0.3);
+    background-color: #1e293b;
+    color: #f1f5f9;
+}
+
+.dark-theme input[type="email"]:hover:not(:focus) {
+    border-color: #8b5cf6;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.6);
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="settings-container">
+    <div class="settings-card">
+        <div class="settings-header">
+            <h2><i class="fas fa-cogs"></i>Site Settings</h2>
+        </div>
+        
+        <div class="settings-body">
+            {% if messages %}
+                {% for message in messages %}
+                    {% if message.tags == 'success' %}
+                        <div class="success-message">
+                            <i class="fas fa-check-circle"></i>
+                            {{ message }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
+                        
+                        {% if field.field.widget.input_type == 'file' %}
+
+                            <div class="file-upload-wrapper">
+                                   {% if site_logo_url %}
+                    <div class="current-logo">
+                        <label>Current Logo</label><br>
+                        <img src="{{ site_logo_url }}" alt="Site Logo">
+                    </div>
+                {% endif %}
+                                {{ field }}
+                                
+                                <label for="{{ field.id_for_label }}" class="file-upload-btn" >
+                                    <i class="fas fa-upload"></i>
+                                    Choose File
+                                </label>
+                                <div class="file-name-display" id="file-name-{{ field.name }}"></div>
+                            </div>
+                        {% else %}
+                            {{ field }}
+                        {% endif %}
+                        {% if field.errors %}
+                            <div class="error-message">{{ field.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+             
+
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-save"></i>
+                    Save Settings
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Handle file input display
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInputs = document.querySelectorAll('input[type="file"]');
+    
+    fileInputs.forEach(function(input) {
+        input.addEventListener('change', function() {
+            const fileName = this.files[0] ? this.files[0].name : '';
+            const display = document.getElementById('file-name-' + this.name);
+            
+            if (fileName && display) {
+                display.textContent = 'Selected: ' + fileName;
+                display.classList.add('show');
+            } else if (display) {
+                display.classList.remove('show');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

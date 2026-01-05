@@ -1,0 +1,868 @@
+<!-- accounts/templates/pages/users.html -->
+{% extends "admin/base.html" %}
+{% block css %}
+<style>
+    .users-container {
+        margin-top: 130px;
+        padding: 0 20px 20px 20px;
+    }
+    .users-header {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 12px var(--shadow);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .users-stats {
+        display: flex;
+        gap: 20px;
+    }
+    .stat-item {
+        text-align: center;
+        padding: 10px 15px;
+        background: #f8f9fa;
+        border-radius: 6px;
+    }
+    .stat-number {
+        font-size: 24px;
+        font-weight: bold;
+        color: var(--primary-color);
+    }
+    .stat-label {
+        font-size: 12px;
+        color: #666;
+        margin-top: 5px;
+    }
+    .users-table-container {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px var(--shadow);
+        overflow: hidden;
+        overflow-x: auto;
+    }
+    .table-header {
+        background: #f8f9fa;
+        padding: 15px 20px;
+        border-bottom: 1px solid #dee2e6;
+        font-weight: 600;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+    }
+
+    /* Search Bar Styles */
+    .search-container {
+        position: relative;
+        width: 240px;
+        margin-left: auto;
+    }
+    .search-input {
+        width: 100%;
+        padding: 8px 12px 8px 32px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        outline: none;
+        transition: all 0.3s ease;
+        background-color: white;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: 8px center;
+    }
+    .search-input:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+        background-color: #fff;
+    }
+    .search-input:hover {
+        border-color: #999;
+    }
+
+    /* Dark Theme Search */
+    .dark-theme .search-input {
+        background-color: #334155;
+        border-color: #475569;
+        color: #e2e8f0;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+    }
+    .dark-theme .search-input:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+    }
+    .dark-theme .search-input:hover {
+        border-color: #64748b;
+    }
+
+    .users-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 800px;
+    }
+    .users-table th,
+    .users-table td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+        white-space: nowrap;
+    }
+    .users-table th {
+        background: #f8f9fa;
+        font-weight: 600;
+        color: #333;
+        font-size: 13px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+    .users-table tr:hover {
+        background: #f8f9fa;
+    }
+    .users-table th:nth-child(1), .users-table td:nth-child(1) { width: 60px; }
+    .users-table th:nth-child(2), .users-table td:nth-child(2) { width: 200px; }
+.user-avatar-small {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: linear-gradient(45deg, var(--primary-color), var(--primary-dark));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 14px;
+    margin-right: 10px;
+    flex-shrink: 0;      /* Prevent shrinking */
+    overflow: hidden;    /* Crop overflowing image */
+    position: relative;
+}
+
+.user-avatar-small img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;    /* Crop image to fit the circle */
+    display: block;
+}
+
+    .user-info {
+        display: flex;
+        align-items: center;
+    }
+    .user-details {
+        display: flex;
+        flex-direction: column;
+        min-width: 0; /* Allows text truncation inside flexbox */
+    }
+    .user-name {
+        font-weight: 500;
+        color: #000;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .user-email {
+        font-size: 12px;
+        color: #666;
+        margin-top: 2px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .status-badge {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 500;
+        display: inline-block;
+        margin: 2px 0;
+    }
+    .badge-active {
+        background: #d4edda;
+        color: #155724;
+    }
+    .badge-inactive {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    .badge-staff {
+        background: #cce5ff;
+        color: #004085;
+        margin-left: 5px;
+    }
+    .badge-superuser {
+        background: #f0d4f7;
+        color: #6f2c91;
+        margin-left: 5px;
+    }
+    .action-buttons {
+        display: flex;
+        gap: 5px;
+        flex-wrap: nowrap;
+    }
+    .btn {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: all 0.2s;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .btn-edit {
+        background: #28a745;
+        color: white;
+    }
+    .btn-edit:hover {
+        background: #218838;
+    }
+    .btn-delete {
+        background: #dc3545;
+        color: white;
+    }
+    .btn-delete:hover {
+        background: #c82333;
+    }
+    .date-text {
+        font-size: 12px;
+        color: #666;
+        white-space: nowrap;
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+    }
+    .modal-content {
+        background-color: #fefefe;
+        margin: 6% auto;
+        padding: 20px;
+        border-radius: 8px;
+        width: 90%;
+        max-width: 500px;
+        position: relative;
+    }
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #eee;
+    }
+    .close {
+        color: #aaa;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .close:hover {
+        color: black;
+    }
+    .form-group {
+        margin-bottom: 15px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 500;
+        color: #333;
+    }
+    .form-control {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+    }
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+    }
+    .checkbox-group input[type="checkbox"] {
+        width: auto;
+    }
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #eee;
+    }
+    .btn-primary {
+        background: var(--primary-color);
+        color: white;
+        padding: 10px 20px;
+    }
+    .btn-primary:hover {
+        background: var(--primary-dark);
+    }
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+        padding: 10px 20px;
+    }
+    .btn-secondary:hover {
+        background: #5a6268;
+    }
+
+    /* Pagination */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 20px 0;
+        font-family: 'Poppins', sans-serif;
+    }
+    .pagination a,
+    .pagination span {
+        min-width: 40px;
+        text-align: center;
+        padding: 8px 14px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 9999px;
+        border: 1px solid #ddd;
+        color: #333;
+        background-color: #f8f9fa;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        outline: none;
+    }
+    .pagination a:hover {
+        background-color: #e2e6ea;
+        color: #000;
+    }
+    .pagination .current {
+        background-color: var(--primary-color, #3b82f6);
+        color: #fff;
+        border-color: var(--primary-color, #3b82f6);
+        font-weight: 600;
+    }
+    .pagination .disabled {
+        color: #aaa;
+        background-color: #f0f0f0;
+        cursor: not-allowed;
+    }
+
+    /* Dark Theme */
+    .dark-theme {
+        background-color: #0f172a;
+        color: #e2e8f0;
+    }
+    .dark-theme .users-header,
+    .dark-theme .users-table-container {
+        background: #1e293b;
+        color: #e2e8f0;
+        box-shadow: 0 4px 12px rgba(255, 255, 255, 0.05);
+    }
+    .dark-theme .stat-item {
+        background: #334155;
+        color: #e2e8f0;
+    }
+    .dark-theme .stat-label {
+        color: #cbd5e1;
+    }
+    .dark-theme .users-table th {
+        background: #334155;
+        color: #e2e8f0;
+        border-color: #475569;
+    }
+    .dark-theme .users-table td {
+        border-color: #334155;
+        color: #e2e8f0;
+    }
+    .dark-theme .users-table tr:hover {
+        background: #1e293b;
+    }
+    .dark-theme .user-name,
+    .dark-theme .user-email {
+        color: #e2e8f0;
+    }
+    .dark-theme .badge-active {
+        background: #14532d;
+        color: #d1fae5;
+    }
+    .dark-theme .badge-inactive {
+        background: #7f1d1d;
+        color: #fca5a5;
+    }
+    .dark-theme .badge-staff {
+        background: #1e40af;
+        color: #c7d2fe;
+    }
+    .dark-theme .badge-superuser {
+        background: #6b21a8;
+        color: #f5d0fe;
+    }
+    .dark-theme .modal-content {
+        background-color: #1e293b;
+        color: #e2e8f0;
+        border: 1px solid #334155;
+    }
+    .dark-theme .modal-header {
+        border-color: #334155;
+    }
+    .dark-theme .close {
+        color: #94a3b8;
+    }
+    .dark-theme .close:hover {
+        color: #f8fafc;
+    }
+    .dark-theme .form-group label {
+        color: #e2e8f0;
+    }
+    .dark-theme .form-control {
+        background-color: #334155;
+        color: #e2e8f0;
+        border: 1px solid #475569;
+    }
+    .dark-theme .form-control:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+    }
+    .dark-theme .form-actions {
+        border-color: #334155;
+    }
+    .dark-theme .btn-primary {
+        background: #3b82f6;
+        color: white;
+    }
+    .dark-theme .btn-primary:hover {
+        background: #2563eb;
+    }
+    .dark-theme .btn-secondary {
+        background: #64748b;
+    }
+    .dark-theme .btn-secondary:hover {
+        background: #475569;
+    }
+    .dark-theme .table-header {
+        background-color: #1e293b;
+        color: #e2e8f0;
+        border-bottom: 1px solid #334155;
+    }
+    .dark-theme .pagination a,
+    .dark-theme .pagination span {
+        background-color: #334155;
+        color: #e2e8f0;
+        border-color: #475569;
+    }
+    .dark-theme .pagination .current {
+        background-color: #3b82f6;
+        color: white;
+    }
+    .dark-theme .pagination a:hover {
+        background-color: #475569;
+        color: #fff;
+    }
+    .dark-theme .pagination .disabled {
+        background-color: #1e293b;
+        color: #64748b;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .users-header {
+            flex-direction: column;
+            gap: 15px;
+            text-align: center;
+        }
+        .users-stats {
+            justify-content: center;
+        }
+        .users-table {
+            font-size: 12px;
+            min-width: 600px;
+        }
+        .users-table th,
+        .users-table td {
+            padding: 8px 10px;
+        }
+        .action-buttons {
+            flex-direction: column;
+            gap: 3px;
+        }
+        .btn {
+            padding: 5px 10px;
+            font-size: 11px;
+        }
+        .search-container {
+            width: 180px;
+        }
+        .table-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .search-container {
+            margin-left: 0;
+            margin-top: 10px;
+            width: 100%;
+        }
+    }
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="users-container">
+    <!-- Users Header -->
+    <div class="users-header">
+        <div>
+            <h2><i class="fas fa-users"></i> User Management</h2>
+            <p style="margin: 5px 0 0 0; color: #666;">Manage all registered users</p>
+        </div>
+        <div class="users-stats">
+            <div class="stat-item">
+                <div class="stat-number">{{ total_users }}</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="users-table-container">
+        <div class="table-header">
+            <i class="fas fa-list"></i> All Users ({{ total_users }})
+            <!-- Search Bar -->
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search users..." id="userSearch">
+            </div>
+        </div>
+
+        <table class="users-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>User</th>
+                    <th>Status</th>
+                    <th>Permissions</th>
+                    <th>Last Login</th>
+                    <th>Date Joined</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in page_obj %}
+                <tr data-user-id="{{ user.id }}" data-username="{% if user.first_name and user.last_name %}{{ user.first_name }} {{ user.last_name }}{% else %}{{ user.username }}{% endif %}" data-email="{{ user.email }}">
+                    <td>{{ forloop.counter|add:page_obj.start_index|add:"-1" }}</td>
+                    <td>
+                        <div class="user-info">
+                            <div class="user-avatar-small">
+                                {% if user.userprofile.profile_picture %}
+                                    <img src="{{ user.userprofile.profile_picture.url }}" alt="Avatar" class="profile-image" />
+                                {% else %}
+                                    <div class="fallback-avatar">
+                                        {% if user.first_name %}
+                                            {{ user.first_name|first|upper }}
+                                        {% else %}
+                                            {{ user.username|first|upper }}
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="user-details">
+                                <div class="user-name" title="{% if user.first_name and user.last_name %}{{ user.first_name }} {{ user.last_name }}{% else %}{{ user.username }}{% endif %}" style="color:black;">
+                                    {% if user.first_name and user.last_name %}
+                                        {{ user.first_name }} {{ user.last_name }}
+                                    {% else %}
+                                        {{ user.username }}
+                                    {% endif %}
+                                </div>
+                                <div class="user-email" title="{{ user.email }}">{{ user.email }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {% if user.is_active %}
+                            <span class="status-badge badge-active">Active</span>
+                        {% else %}
+                            <span class="status-badge badge-inactive">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if user.is_superuser %}
+                            <span class="status-badge badge-superuser">Superuser</span>
+                        {% endif %}
+                        {% if user.is_staff %}
+                            <span class="status-badge badge-staff">Staff</span>
+                        {% endif %}
+                        {% if not user.is_staff and not user.is_superuser %}
+                            <span style="color: #666; font-size: 12px;">Regular User</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="date-text">
+                            {% if user.last_login %}
+                                {{ user.last_login|date:"M d, Y H:i" }}
+                            {% else %}
+                                Never
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="date-text">{{ user.date_joined|date:"M d, Y H:i" }}</div>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-edit" onclick="editUser('{{ user.id }}')">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            {% if user.id != request.user.id %}
+                            <button class="btn btn-delete" onclick="deleteUser('{{ user.id }}', '{{ user.username }}')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 20px; color: #666;">
+                        No users found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1">&laquo;</a>
+                <a href="?page={{ page_obj.previous_page_number }}">Prev</a>
+            {% else %}
+                <span class="disabled">&laquo;</span>
+                <span class="disabled">Prev</span>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <span class="current">{{ num }}</span>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <a href="?page={{ num }}">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">Next</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}">&raquo;</a>
+            {% else %}
+                <span class="disabled">Next</span>
+                <span class="disabled">&raquo;</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Edit User Modal -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit User</h3>
+            <span class="close" onclick="closeModal()">&times;</span>
+        </div>
+        <form id="editForm">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="editUsername">Username</label>
+                <input type="text" id="editUsername" class="form-control" disabled>
+            </div>
+            <div class="form-group">
+                <label for="editFirstName">First Name</label>
+                <input type="text" id="editFirstName" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="editLastName">Last Name</label>
+                <input type="text" id="editLastName" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="editEmail">Email</label>
+                <input type="email" id="editEmail" class="form-control">
+            </div>
+            <div class="form-group">
+                <label>Permissions</label>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="editIsActive">
+                    <label for="editIsActive">Active</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="editIsStaff">
+                    <label for="editIsStaff">Staff Status</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="editIsSuperuser">
+                    <label for="editIsSuperuser">Superuser Status</label>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+    let currentUserId = null;
+
+    // Search functionality
+    document.getElementById('userSearch').addEventListener('input', function () {
+        const query = this.value.toLowerCase();
+        const rows = document.querySelectorAll('tbody tr');
+        rows.forEach(row => {
+            const username = row.dataset.username.toLowerCase();
+            const email = row.dataset.email.toLowerCase();
+            if (username.includes(query) || email.includes(query)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+
+    function editUser(userId) {
+        currentUserId = userId;
+        const row = document.querySelector(`tr[data-user-id="${userId}"]`);
+        if (!row) {
+            console.error("Row not found for user ID:", userId);
+            alert("Could not find user data.");
+            return;
+        }
+
+        const userInfo = row.querySelector('.user-details');
+        const userName = userInfo.querySelector('.user-name').textContent.trim();
+        const userEmail = userInfo.querySelector('.user-email').textContent.trim();
+
+        const isActive = row.querySelector('.badge-active') !== null;
+        const isStaff = row.querySelector('.badge-staff') !== null;
+        const isSuperuser = row.querySelector('.badge-superuser') !== null;
+
+        let firstName = '';
+        let lastName = '';
+        const nameParts = userName.split(' ');
+        if (nameParts.length > 1) {
+            firstName = nameParts[0];
+            lastName = nameParts.slice(1).join(' ');
+        } else {
+            firstName = userName;
+        }
+
+        document.getElementById('editUsername').value = userName;
+        document.getElementById('editFirstName').value = firstName;
+        document.getElementById('editLastName').value = lastName;
+        document.getElementById('editEmail').value = userEmail;
+        document.getElementById('editIsActive').checked = isActive;
+        document.getElementById('editIsStaff').checked = isStaff;
+        document.getElementById('editIsSuperuser').checked = isSuperuser;
+
+        document.getElementById('editModal').style.display = 'block';
+    }
+
+    function closeModal() {
+        document.getElementById('editModal').style.display = 'none';
+        currentUserId = null;
+    }
+
+    function deleteUser(userId, username) {
+        if (confirm(`Are you sure you want to delete user "${username}"? This action cannot be undone.`)) {
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+            const csrfValue = csrfToken ? csrfToken.value : '';
+            fetch(`/users/delete/${userId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfValue,
+                    'Content-Type': 'application/json',
+                },
+                credentials: 'same-origin'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const rowToRemove = document.querySelector(`tr[data-user-id="${userId}"]`);
+                    if (rowToRemove) rowToRemove.remove();
+                    alert(data.message);
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while deleting the user.');
+            });
+        }
+    }
+
+    document.getElementById('editForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (!currentUserId) {
+            alert("No user selected for editing.");
+            return;
+        }
+        const formData = {
+            first_name: document.getElementById('editFirstName').value,
+            last_name: document.getElementById('editLastName').value,
+            email: document.getElementById('editEmail').value,
+            is_active: document.getElementById('editIsActive').checked,
+            is_staff: document.getElementById('editIsStaff').checked,
+            is_superuser: document.getElementById('editIsSuperuser').checked,
+        };
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+        const csrfValue = csrfToken ? csrfToken.value : '';
+        fetch(`/users/edit/${currentUserId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfValue,
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                closeModal();
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while updating the user.');
+        });
+    });
+
+    window.onclick = function(event) {
+        const modal = document.getElementById('editModal');
+        if (event.target == modal) {
+            closeModal();
+        }
+    };
+</script>
+{% endblock %}

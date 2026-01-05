@@ -1,0 +1,231 @@
+{% extends 'post.html' %}
+
+{% block content %}
+<style>
+/* ======= THEME STYLES ======= */
+body.dark-theme {
+  background-color: #121212;
+  color: #e0e0e0;
+}
+
+body.dark-theme nav,
+body.dark-theme .dropdown,
+body.dark-theme .hamburger-dropdown {
+  background-color: #1c1c1c !important;
+  color: #eee !important;
+}
+
+body.dark-theme a {
+  color: #8ad;
+}
+
+body.dark-theme input,
+body.dark-theme textarea {
+  background-color: #2a2a2a;
+  color: #eee;
+  border: 1px solid #444;
+}
+
+body.dark-theme .alert {
+  background-color: #222;
+  color: #ddd;
+  border-color: #444;
+}
+
+body.dark-theme .hamburger-dropdown a {
+  color: #ddd !important;
+}
+
+body.dark-theme .search-container input {
+  background: #333;
+  color: #fff;
+}
+
+/* ======= PAGE STYLES ======= */
+h2.page-header {
+  font-size: 28px;
+  font-weight: bold;
+  font-family: Arial, sans-serif;
+  color: #333;
+  text-align: center;
+  margin: 20px 0;
+  padding: 10px;
+  border-bottom: 3px solid red;
+  display: inline-block;
+}
+
+body.dark-theme h2.page-header {
+  color: #eee;
+}
+
+.sold-properties-container {
+  max-width: 1300px;
+  margin: 0px 20px;
+  padding: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 60px;
+  justify-content: flex-start;
+  align-items: flex-start;
+  border-radius: 12px;
+  background-color: #f9f9f9;
+}
+
+body.dark-theme .sold-properties-container {
+  background-color: #1a1a1a;
+}
+
+.property-card {
+  flex: 0 0 300px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0px 4px 15px rgba(0, 0, 0, .1);
+  font-family: Arial, sans-serif;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+body.dark-theme .property-card {
+  background-color: #2a2a2a;
+  color: #eee;
+}
+
+.property-card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+
+.property-details {
+  padding: 15px;
+}
+
+.property-details h3 {
+  font-size: 1.2rem;
+  font-weight: bold;
+  margin: 0 0 8px 0;
+}
+
+.property-details .info {
+  font-size: 0.9rem;
+  color: #555;
+  line-height: 1.5;
+}
+
+body.dark-theme .property-details .info {
+  color: #ccc;
+}
+
+.status {
+  padding: 0 15px 10px 15px;
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+
+.status .sold {
+  color: red;
+  font-weight: bold;
+}
+
+.video, .supplementary {
+  padding: 10px 15px;
+}
+
+.video p, .supplementary p {
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+
+.video video {
+  width: 100%;
+  border-radius: 8px;
+}
+
+.supplementary-images {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.supplementary-images img {
+  width: 80px;
+  height: 60px;
+  object-fit: cover;
+}
+
+.no-sold {
+  text-align: center;
+  font-size: 1.2rem;
+  padding: 30px;
+  color: #555;
+}
+
+body.dark-theme .no-sold {
+  color: #bbb;
+}
+</style>
+
+<!-- Page Header -->
+<h2 class="page-header">My Sold Properties</h2>
+
+{% if properties %}
+<!-- Sold Properties Grid -->
+<div class="sold-properties-container">
+  {% for property in properties %}
+    {% if property.sold_status %}
+    <div class="property-card">
+
+      <!-- Thumbnail -->
+      <div>
+        <img src="{{ property.thumbnail_image.url }}" alt="{{ property.title }}">
+      </div>
+
+      <!-- Details -->
+      <div class="property-details">
+        <h3>{{ property.title }}</h3>
+        <div class="info">
+          <div><strong>Purpose:</strong> {{ property.purpose }}</div>
+          <div><strong>Category:</strong> {{ property.category }}</div>
+          <div><strong>Address:</strong> {{ property.address }}</div>
+          <div><strong>Size:</strong> {{ property.size }} {{ property.size_unit }}</div>
+          <div><strong>Price:</strong> Rs. {{ property.price }}</div>
+          <div><strong>Posted:</strong> {{ property.posted_at }}</div>
+        </div>
+      </div>
+
+      <!-- Status -->
+      <div class="status">Status: <span class="sold">Sold</span></div>
+
+      <!-- Video -->
+      {% if property.video %}
+      <div class="video">
+        <p>Video:</p>
+        <video controls>
+          <source src="{{ property.video.url }}" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+      </div>
+      {% endif %}
+
+      <!-- Supplementary Images -->
+      {% if property.supplementary_images %}
+      <div class="supplementary">
+        <p>Supplementary Images:</p>
+        <div class="supplementary-images">
+          {% for img_path in property.supplementary_images_list %}
+          <img src="/media/{{ img_path|urlencode }}" alt="Supplementary">
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+    {% endif %}
+  {% endfor %}
+</div>
+{% else %}
+<!-- No Properties Message -->
+<div class="no-sold">No Sold properties available at the moment.</div>
+{% endif %}
+{% endblock %}

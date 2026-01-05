@@ -1,0 +1,1464 @@
+{% load static %}
+{% static 'images/pp.svg' as default_pic %}
+
+<!-- Import Font -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&display=swap" rel="stylesheet" />
+
+<style>
+.message-container {
+  position: fixed;
+  top: 70px;
+  right: 20px;
+  width: 360px;
+  max-width: 90%;
+  z-index: 99999999;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.message-container .alert {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  padding: 14px 18px 14px 16px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  background: #fff;
+  border: none;
+  color: #333;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.12),
+    0 4px 12px rgba(0, 0, 0, 0.08);
+  animation: slideInRight 0.4s ease-out, fadeOut 0.4s ease-in forwards;
+  animation-delay: 0s, 4.6s; /* fade out after 4.6s */
+}
+
+/* Make Bootstrap colors softer & modern */
+.alert-success {
+  background: linear-gradient(135deg, #d4fce6, #aaf0cd);
+  color: #065f46;
+}
+.alert-danger {
+  background: linear-gradient(135deg, #ffe2e2, #ffc7c7);
+  color: #7f1d1d;
+}
+.alert-warning {
+  background: linear-gradient(135deg, #fff7d6, #ffe9a3);
+  color: #78350f;
+}
+.alert-info {
+  background: linear-gradient(135deg, #dff6ff, #b3e5fc);
+  color: #084c61;
+}
+
+/* Close button */
+.message-container .alert .btn-close {
+  margin-left: auto;
+  opacity: 0.6;
+  transition: opacity 0.2s ease-in-out, transform 0.2s ease;
+}
+.message-container .alert .btn-close:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* Animations */
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(50px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    transform: translateX(50px) scale(0.95);
+  }
+}
+
+
+
+
+#loginDropdown {
+  position: fixed;
+  top: 55%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1100;
+  display: none;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.8);
+  width: 420px;
+  max-height: 90vh;
+  overflow-y: auto;
+  color: white;
+  font-weight: 600;
+  font-family: 'Poppins', sans-serif;
+}
+
+#loginDropdown #loginFormContainer,
+#loginDropdown #signUpFormContainer {
+  background: rgba(0, 0, 0, 0.4); /* Made darker: was rgba(255, 255, 255, 0.15) */
+  padding: 20px;
+  
+  border-radius: 12px;
+  color: white;
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+#loginDropdown input[type="email"],
+#loginDropdown input[type="password"],
+#loginDropdown input[type="text"] {
+  width: 100%;
+  padding: 8px 12px;
+  margin: 6px 0 12px 0;
+  border: none;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.5); /* Made darker: was rgba(255, 255, 255, 0.25) */
+  color: white;
+  font-weight: 600;
+  font-family: 'Poppins', sans-serif;
+  transition: background 0.3s ease;
+}
+
+#loginDropdown input:focus {
+  background: rgba(0, 0, 0, 0.7); /* Made darker: was rgba(255, 255, 255, 0.45) */
+  outline: none;
+  box-shadow: 0 0 8px rgba(102, 126, 234, 0.8);
+}
+
+#loginDropdown button {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  padding: 10px 18px;
+  color: white;
+  font-weight: 700;
+  border-radius: 30px;
+  cursor: pointer;
+  width: 100%;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 10px rgba(102, 126, 234, 0.5);
+}
+
+#loginDropdown button:hover {
+  box-shadow: 0 0 20px rgba(102, 126, 234, 0.8);
+  transform: scale(1.05);
+}
+
+#loginDropdown a {
+  color: #d3d3f5;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+#loginDropdown .divider {
+  text-align: center;
+  margin: 15px 0;
+  font-weight: 600;
+  color: #d3d3f5;
+}
+
+#loginDropdown .google-btn {
+  background: white;
+  color: #555;
+  border-radius: 30px;
+  padding: 8px 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+  width: 100%;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+#loginDropdown .google-btn:hover {
+  box-shadow: 0 0 15px rgba(102, 126, 234, 0.9);
+}
+
+.search-container {
+  display: flex;
+  align-items: center;
+  background: #f5f5f5;
+  border-radius: 25px;
+  padding: 8px 15px;
+  flex: 0 0 auto;
+  max-width: 900px;
+  width: 600px;
+  transition: width 0.3s ease;
+}
+
+.search-container input {
+  
+  border: none;
+  background: transparent;
+  outline: none;
+  width: 100%;
+  padding: 5px;
+  font-size: 14px;
+}
+
+.search-container button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  width: 20px;
+  height: 20px;
+  opacity: 0.6;
+}
+
+.hamburger-menu {
+  position: relative;
+  display: inline-block;
+  margin-right: 15px;
+  
+
+}
+
+.hamburger-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  width: 30px;
+  height: 30px;
+  z-index: 1200;
+}
+
+.hamburger-line {
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+  border-radius: 2px;
+  transition: all 0.3s ease;
+}
+
+.hamburger-btn:hover .hamburger-line {
+  background: linear-gradient(90deg, #764ba2, #667eea);
+}
+
+.hamburger-btn.active .hamburger-line:nth-child(1) {
+  transform: translateY(9px) rotate(45deg);
+}
+
+.hamburger-btn.active .hamburger-line:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburger-btn.active .hamburger-line:nth-child(3) {
+  transform: translateY(-9px) rotate(-45deg);
+}
+
+.hamburger-dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  min-width: 200px;
+  z-index: 1000;
+  margin-top: 5px;
+}
+
+.hamburger-dropdown.show {
+  display: block;
+}
+
+
+
+.hamburger-dropdown a:hover {
+  box-shadow: 0 0 20px rgba(102, 126, 234, 0.8);
+  transform: scale(1.05);
+}
+
+#overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.7); /* Made darker: was rgba(0, 0, 0, 0.4) */
+  z-index: 1099;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  background: white;
+  
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.logo img {
+  height: 40px;
+
+  margin-left: -120px;
+}
+
+/* Dark theme style */
+body.dark-theme .logo img {
+  filter: brightness(0) invert(1);
+}
+
+.nav-items {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+#PostBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+}
+
+#PostBtn:hover {
+  transform: scale(1.03);
+}
+
+#loginBtn {
+  background: linear-gradient(135deg, #222, #000);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 25px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: 1rem;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+  transition: all 0.3s ease;
+}
+
+#loginBtn:hover {
+  background: linear-gradient(135deg, #444, #111);
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.8);
+  transform: scale(1.05);
+}
+
+#loginBtn img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.signup-form {
+  background-color: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+
+.signup-form label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+  margin-top: 10px;
+  color: white;
+  font-size: 14px;
+}
+
+.signup-form input {
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  color: white;
+  background-color: rgba(0, 0, 0, 0.4); /* Made darker: was rgba(255, 255, 255, 0.2) */
+  box-sizing: border-box;
+}
+
+.signup-form input:focus {
+  background-color: rgba(0, 0, 0, 0.6); /* Made darker: was rgba(255, 255, 255, 0.3) */
+  outline: none;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 15px 0 10px 0;
+  gap: 10px;
+}
+
+.form-actions a {
+  font-size: 13px;
+  color: #d3d3f5;
+  text-decoration: underline;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.clear-btn {
+  padding: 6px 12px;
+  background: #f44336;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.send-otp-btn {
+  padding: 8px 16px;
+  margin-bottom: 15px;
+  background-color: #007BFF;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  width: 100%;
+}
+/* 🌟 Advertisement Styles for Brands */
+.advertisement {
+  position: fixed;
+  top: 50%;
+  left: -270px;
+  transform: translateY(-50%);
+  width: 260px;
+  padding: 16px;
+  background: linear-gradient(160deg, #1f2937, #111827);
+  color: #f9fafb;
+  border-radius: 0 16px 16px 0;
+  box-shadow: 4px 4px 16px rgba(0,0,0,0.3);
+  transition: left 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+  z-index: 1001;
+  font-family: Arial, sans-serif;
+}
+
+.advertisement.open {
+  left: 0;
+}
+
+.advertisement .ad-header {
+  font-size: 1.25rem;
+  font-weight: bold;
+  margin-bottom: 12px;
+  color: #60a5fa;
+}
+
+.advertisement .ad-image {
+  margin-bottom: 12px;
+}
+
+.advertisement .ad-image img {
+  display: block;
+  max-width: 100%;
+  border-radius: 8px;
+  border: 2px solid #2563eb;
+  transition: transform 0.3s, border-color 0.3s;
+}
+
+.advertisement .ad-image img:hover {
+  transform: scale(1.03);
+  border-color: #60a5fa;
+}
+
+.advertisement .ad-content {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #e5e7eb;
+}
+
+.ad-toggle {
+  position: absolute;
+  top: 50%;
+  right: -45px;
+  transform: translateY(-50%);
+  font-size: 1.25rem;
+  font-weight: bold;
+  background: #2563eb;
+  color: #f9fafb;
+  padding: 12px;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 2px 2px 12px rgba(0,0,0,0.25);
+  transition: background 0.3s, transform 0.3s;
+}
+
+.ad-toggle:hover {
+  background: #1d4ed8;
+  transform: translateY(-50%) scale(1.1);
+}
+.ad-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #f9fafb;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.ad-close:hover {
+  color: #ff4d4d;
+}
+
+
+
+
+
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  background-color: #ccc;
+  border-radius: 34px;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transition: 0.4s;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.4s;
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background-color: #2196f3;
+}
+
+input:checked + .slider:before {
+  transform: translateX(20px);
+}
+
+.slider.round {
+  border-radius: 24px;
+}
+body.dark-theme .search-container {
+  background: #333;
+  border-radius: 25px;
+  padding: 8px 15px;
+  border: 1px solid white;
+}
+body.dark-theme .search-container input {
+  background: #333;
+  color: #eee;
+  border: none;
+}
+
+body.dark-theme .search-container input::placeholder {
+  color: #888;
+}
+body.dark-theme nav,
+    body.dark-theme .dropdown,
+    body.dark-theme .hamburger-dropdown {
+      background-color: #323232ff !important;
+      color: #eee !important;
+    }
+
+
+    /* General styles */
+.message-icon {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+}
+
+.message-icon-img {
+  width: 34px;
+  height: 28px;
+  margin-right: 10px;
+  transition: filter 0.3s ease;
+}
+
+.msg-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: red;
+  color: white;
+  border-radius: 50%;
+  padding: 2px 6px;
+  font-size: 12px;
+  display: none;
+}
+    /* 🔄 In dark theme, invert the icon (white look) */
+.dark-theme .message-icon-img {
+  filter: brightness(0) invert(1);
+}
+
+
+
+
+
+
+  .theme-switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 32px;
+  }
+
+  .theme-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    background-color: #ccc;
+    border-radius: 34px;
+    position: absolute;
+    top: 0; left: 0;
+    right: 0; bottom: 0;
+    cursor: pointer;
+    transition: background-color 0.4s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px;
+  }
+
+  .slider::before {
+    content: "";
+    position: absolute;
+    height: 24px;
+    width: 24px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    border-radius: 50%;
+    transition: transform 0.4s;
+  }
+
+  .theme-switch input:checked + .slider {
+    background-color: #4f46e5; /* Indigo shade for dark mode */
+  }
+
+  .theme-switch input:checked + .slider::before {
+    transform: translateX(28px);
+  }
+
+  .icon {
+    font-size: 14px;
+    pointer-events: none;
+    z-index: 2;
+    color: #fff;
+    transition: opacity 0.4s;
+  }
+
+  .slider .sun {
+    opacity: 1;
+  }
+
+  .theme-switch input:checked + .slider .sun {
+    opacity: 0;
+  }
+
+  .slider .moon {
+    opacity: 0;
+  }
+
+  .theme-switch input:checked + .slider .moon {
+    opacity: 1;
+  }
+
+
+  .hamburger-dropdown {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+  max-width: 300px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  margin-top: 25px;
+}
+
+.hamburger-dropdown a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  text-decoration: none;
+  color: #2d3748;
+  font-weight: 500;
+  font-size: 16px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.hamburger-dropdown a::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  transition: left 0.5s;
+}
+
+.hamburger-dropdown a:hover::before {
+  left: 100%;
+}
+
+.hamburger-dropdown a:hover {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+
+.hamburger-dropdown a:hover svg {
+  transform: scale(1.1);
+}
+
+.hamburger-dropdown a:last-child {
+  margin-bottom: 0;
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+
+.hamburger-dropdown a:hover .icon {
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.5));
+}
+
+/* Individual icon colors that change on hover */
+.home-icon { stroke: #e53e3e; }
+.profile-icon { stroke: #38a169; }
+.properties-icon { stroke: #3182ce; }
+.wishlist-icon { stroke: #d69e2e; }
+.shorts-icon { stroke: #805ad5; }
+
+.hamburger-dropdown a:hover .home-icon,
+.hamburger-dropdown a:hover .profile-icon,
+.hamburger-dropdown a:hover .properties-icon,
+.hamburger-dropdown a:hover .wishlist-icon,
+.hamburger-dropdown a:hover .shorts-icon {
+  stroke: white;
+}
+
+body.dark-theme .hamburger-dropdown a {
+  color: white;
+}
+
+</style>
+
+<!-- Navigation Bar -->
+<nav>
+  <div class="hamburger-menu">
+    <button class="hamburger-btn" onclick="toggleHamburgerMenu()" aria-label="Menu">
+      <div class="hamburger-line"></div>
+      <div class="hamburger-line"></div>
+      <div class="hamburger-line"></div>
+    </button>
+    
+ <div class="hamburger-dropdown" id="hamburgerDropdown">
+  <a href="/">
+    <svg class="icon home-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+      <polyline points="9,22 9,12 15,12 15,22"/>
+    </svg>
+    Home
+  </a>
+  <a href="{% url 'profile' %}">
+    <svg class="icon profile-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+      <circle cx="12" cy="7" r="4"/>
+    </svg>
+    Profile
+  </a>
+  <a href="{% url 'properties' %}">
+    <svg class="icon properties-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+    </svg>
+    Properties
+  </a>
+  <a href="{% url 'user_watchlist' %}">
+    <svg class="icon wishlist-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+    </svg>
+    Wishlist
+  </a>
+  <a href="{% url 'shorts_view' %}">
+    <svg class="icon shorts-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="23 7 16 12 23 17 23 7"/>
+      <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+    </svg>
+    Shorts
+  </a>
+</div>
+  </div>
+
+  <div class="logo">
+<img id="logoImg" src="{{ site_setting.logo.url }}" alt="MySite Logo" />
+
+  </div>
+ <div class="search-container">
+    <input type="text" placeholder="Search Locations..." id="searchInput" />
+    <button type="button" onclick="performSearch()">
+    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="8"></circle>
+      <path d="m21 21-4.35-4.35"></path>
+    </svg>
+    </button>
+  </div>
+
+  <div class="nav-items">
+    {% if user.is_authenticated %}
+      <!-- Post Property Button -->
+<div style="padding: 10px 16px; display: flex; align-items: center; gap: 12px;">
+ 
+  <label class="theme-switch">
+    <input type="checkbox" id="themeToggle" onchange="toggleTheme()">
+    <span class="slider">
+      <span class="icon sun">☀️</span>
+      <span class="icon moon">🌙</span>
+    </span>
+  </label>
+</div>
+  
+    <!-- Message Icon with Badge -->
+<div id="message-icon" title="Messages" style="position: relative; display: inline-block;" onclick="location.href='{% url 'inbox' %}'">
+   <img src="{% static 'images/msgpic.png' %}" alt="Messages"  class="message-icon-img" style="width: 34px; height: 28px; margin-right: 10px; cursor: pointer;" />
+    <span id="msg-count-badge" style="
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: red;
+        color: white;
+        border-radius: 50%;
+        padding: 2px 6px;
+        font-size: 12px;
+        display: none;
+    ">0</span>
+</div>
+
+
+      <a href="{% url 'post' %}" id="PostBtn">
+        <img src="{% static 'images/plus.svg' %}" alt="Post icon" style="width: 24px; height: 24px;" />
+        <span>Post Property</span>
+      </a>
+
+      <!-- User Dropdown Button -->
+     <button id="loginBtn" aria-haspopup="true" aria-expanded="false" type="button">
+  {% if user.userprofile.profile_picture %}
+    <img 
+      src="{{ user.userprofile.profile_picture.url }}" 
+      alt="User icon"
+      onerror="this.onerror=null;this.src='{{ default_pic }}';"
+    />
+  {% else %}
+    <img 
+      src="{{ default_pic }}" 
+      alt="User icon"
+    />
+  {% endif %}
+  <span>{{ user.first_name|default:user.username }}</span>
+</button>
+
+
+      <!-- Dropdown Menu for Authenticated User -->
+      <div class="dropdown" id="loginDropdown" role="menu" aria-label="User menu">
+        <a href="{% url 'logout' %}" style="color: white; text-decoration: none;" role="menuitem">
+          <img 
+            src="https://cdn-icons-png.flaticon.com/512/1828/1828479.png" 
+            alt="Logout Icon" 
+            style="width: 16px; height: 16px; vertical-align: middle; margin-right: 5px; filter: brightness(0) invert(1);"
+          />
+          Logout
+        </a>
+      </div>
+
+    {% else %}
+      <!-- Guest Login Button -->
+      <button id="loginBtn" aria-haspopup="true" aria-expanded="false" type="button">
+        <img src="{{ default_pic }}" alt="User icon" />
+        <span>Login</span>
+      </button>
+
+      <!-- Dropdown Menu for Login/Signup -->
+      <div class="dropdown" id="loginDropdown" role="menu" aria-label="Login form">
+        <!-- Login Form -->
+        <div id="loginFormContainer">
+          <form method="post" action="{% url 'email_login' %}">
+            {% csrf_token %}
+            
+            <label for="username">Email</label>
+            <input id="username" name="username" type="email" autocomplete="username" required />
+
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required />
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin: 10px 0;">
+              <a href="#" class="forgot-pw">Forgot password?</a>
+              <a href="javascript:void(0);" id="switchToSignUp">Sign Up</a>
+            </div>
+
+            <button type="submit">Login</button>
+
+            <div class="divider">or</div>
+
+            <a href="{% url 'social:begin' 'google-oauth2' %}?next={{ request.path }}&prompt=select_account" class="google-btn">
+              <img src="{% static 'images/gg.svg' %}" alt="Google icon" style="width:20px; height:20px;" />
+              Continue with Google
+            </a>
+          </form>
+        </div>
+
+        <!-- Sign Up Form -->
+        <div id="signUpFormContainer" style="display: none;">
+          <form method="post" action="{% url 'signup' %}">
+            {% csrf_token %}
+            <div class="signup-form">
+              <label for="name">Full Name</label>
+              <input id="name" name="name" type="text" required />
+
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" required />
+
+           
+
+             <label for="password_signup">Password</label>
+<input id="password_signup" 
+       name="password" 
+       type="password" 
+       required
+       pattern="(?=.*[a-z])(?=.*[A-Z]).{8,}" 
+       title="Password must be at least 8 characters long and include both uppercase and lowercase letters" />
+
+                <button type="button" id="sendOtpBtn" class="send-otp-btn">Send OTP</button>
+
+              <label for="otp">OTP</label>
+              <input id="otp" name="otp" type="text" required />
+
+              <div class="form-actions">
+                <a href="javascript:void(0);" id="switchToLogin">Already have an account?</a>
+                <button type="button" id="clearFormBtn" class="clear-btn">Clear</button>
+              </div>
+            </div>
+            <button type="submit">Sign Up</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</nav>
+  {% if request.user.is_authenticated %}
+<audio id="notifSound" src="{% static 'sounds/notification.mp3' %}" preload="auto"></audio>
+<script>
+  let lastMessageId = localStorage.getItem('lastMessageId');
+
+  function checkNewMessages() {
+    fetch('/chat/check-new-messages/', {
+      credentials: 'same-origin'
+    })
+    .then(response => response.json())
+    .then(data => {
+      // Prevent notification if first time loading
+      if (!lastMessageId) {
+        lastMessageId = data.message_id;
+        localStorage.setItem('lastMessageId', lastMessageId);
+        return;
+      }
+
+      if (data.new && data.message_id !== lastMessageId) {
+        lastMessageId = data.message_id;
+        localStorage.setItem('lastMessageId', lastMessageId);
+        const sound = document.getElementById('notifSound');
+        sound.play().catch(err => {
+          console.log("🔇 Autoplay prevented or error:", err);
+        });
+      }
+    })
+    .catch(console.error);
+  }
+
+  setInterval(checkNewMessages, 3000);  // check every 3 seconds
+</script>
+{% endif %}
+
+
+
+<!-- Advertisement Container -->
+<div class="advertisement" id="advertisement">
+  <div class="ad-close" id="ad-close">&times;</div>
+  <div class="ad-header">Advertisement</div>
+  <div class="ad-image">
+    <a href="#" target="_blank">
+      <img src="static/images/download.webp" alt="New Shoe Collection">
+    </a>
+  </div>
+  <div class="ad-content">
+    <strong>Step Up in Style!</strong><br/>
+    Discover our latest <span style="color:#60a5fa;"><em>Footwear Collection</em></span> — trendy designs, premium comfort, and unbeatable quality.<br/>
+    👟 <span style="font-size:0.95rem">Perfect for every walk, run, and adventure!</span>
+  </div>
+  <div style="margin-top: 12px;">
+    <a href="#" target="_blank" style="
+      display: inline-block;
+      padding: 10px 16px;
+      background-color: #2563eb;
+      color: #fff;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 6px;
+      text-decoration: none;
+      text-align: center;
+      transition: background 0.3s;">
+      Shop Now
+    </a>
+  </div>
+  <div class="ad-toggle" id="ad-toggle">▶</div>
+</div>
+
+
+<!-- Overlay -->
+<div id="overlay"></div>
+
+<!-- Alert Containers -->
+
+  <div id="alert-container" class="message-container">
+    {% if not suppress_navbar_messages %}
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert 
+          {% if message.tags == 'error' %}alert-danger
+          {% elif message.tags == 'success' %}alert-success
+          {% elif message.tags == 'warning' %}alert-warning
+          {% elif message.tags == 'info' %}alert-info
+          {% else %}alert-secondary{% endif %}
+          alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+    {% endif %}
+  </div>
+
+
+
+<div id="email-alert-container" class="message-container"></div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function() {
+    setTimeout(() => {
+      const alerts = document.querySelectorAll('#alert-container .alert');
+      alerts.forEach(alert => {
+        // Bootstrap 4: use fade out classes
+        alert.classList.remove('show');
+        alert.classList.add('fade');
+        setTimeout(() => alert.remove(), 500); // remove from DOM after fade out
+      });
+    }, 3000); // 3000ms = 3 seconds
+  });
+
+  // Load theme from localStorage
+  document.addEventListener("DOMContentLoaded", () => {
+    const isDark = localStorage.getItem("theme") === "dark";
+    document.body.classList.toggle("dark-theme", isDark);
+    document.getElementById("themeToggle").checked = isDark;
+  });
+
+  function toggleTheme() {
+    const body = document.body;
+    const isDark = body.classList.toggle("dark-theme");
+    localStorage.setItem("theme", isDark ? "dark" : "light");
+  }
+// Hamburger Menu Functions
+function toggleHamburgerMenu() {
+  const dropdown = document.getElementById('hamburgerDropdown');
+  const btn = document.querySelector('.hamburger-btn');
+  
+  dropdown.classList.toggle('show');
+  btn.classList.toggle('active');
+}
+
+
+
+
+
+// Advertisement Toggle
+
+ const adContainer = document.getElementById('advertisement');
+  const adToggle = document.getElementById('ad-toggle');
+
+  // Toggle ad
+  adToggle.addEventListener('click', () => {
+    adContainer.classList.toggle('open');
+    adToggle.textContent = adContainer.classList.contains('open') ? '◀' : '▶';
+  });
+  
+
+   document.addEventListener("DOMContentLoaded", function() {
+    const adClose = document.getElementById("ad-close");
+    const advertisement = document.getElementById("advertisement");
+
+    if (adClose && advertisement) {
+      adClose.addEventListener("click", function() {
+        advertisement.style.display = "none"; // Hides the ad
+      });
+    }
+  });
+
+  
+
+  // Looping auto open/close
+  const openTime = 3000;  // Time after page load to open
+  const visibleTime = 5000; // Time to stay open
+  const hiddenTime = 5000; // Time to stay closed
+
+  function autoLoop() {
+    // Open the ad
+    adContainer.classList.add('open');
+    adToggle.textContent = '◀';
+    setTimeout(() => {
+      // Close the ad
+      adContainer.classList.remove('open');
+      adToggle.textContent = '▶';
+      // Loop again after hiddenTime
+      setTimeout(autoLoop, hiddenTime);
+    }, visibleTime);
+  }
+
+  // Start the loop after page load
+  window.addEventListener('load', () => {
+    setTimeout(autoLoop, openTime);
+  });
+
+// Close hamburger menu when clicking outside
+document.addEventListener('click', function(event) {
+  const hamburgerMenu = document.querySelector('.hamburger-menu');
+  const dropdown = document.getElementById('hamburgerDropdown');
+  const btn = document.querySelector('.hamburger-btn');
+  
+  if (!hamburgerMenu.contains(event.target)) {
+    dropdown.classList.remove('show');
+    btn.classList.remove('active');
+  }
+});
+
+// Search Function
+function performSearch() {
+    const searchTerm = document.getElementById('searchInput').value.trim();
+    if (!searchTerm) return;
+
+    const encoded = encodeURIComponent(searchTerm);
+    const currentPath = window.location.pathname;
+
+    if (document.getElementById("map")) {
+      // ✅ You're already on map page
+      fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encoded}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.length > 0) {
+            const { lat, lon } = data[0];
+            map.setView([parseFloat(lat), parseFloat(lon)], 14); // Zoom to location
+          } else {
+            alert("Location not found.");
+          }
+        })
+        .catch(() => alert("Failed to search location."));
+
+      // Optional: Update URL (without reloading)
+      const newUrl = new URL(window.location.href);
+      newUrl.searchParams.set('location', searchTerm);
+      history.replaceState(null, '', newUrl.toString());
+    } else {
+      // ❌ You're not on map view, so load the map dynamically
+      const url = `/home/?show_ajax=1`; // or wherever map.html is rendered
+      window.location.href = url + `&location=${encoded}`;
+    }
+  }
+
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const input = document.getElementById('searchInput');
+    if (input) {
+      input.addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') performSearch();
+      });
+    }
+  });
+
+// Alert Functions
+function showEmailAlert(message, type = 'info') {
+  const container = document.getElementById('email-alert-container');
+  if (!container) return;
+
+  const alert = document.createElement('div');
+  alert.className = `alert alert-${type} alert-dismissible fade show`;
+  alert.role = 'alert';
+  alert.innerHTML = `
+    ${message}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+  `;
+
+  container.innerHTML = '';
+  container.appendChild(alert);
+  container.style.display = 'block';
+
+  setTimeout(() => {
+    alert.classList.remove('show');
+    setTimeout(() => alert.remove(), 500);
+  }, 3000);
+}
+
+// Login/Signup Form Toggle & Overlay
+document.addEventListener('DOMContentLoaded', () => {
+  const overlay = document.getElementById('overlay');
+  const loginDropdown = document.getElementById('loginDropdown');
+  const loginForm = document.getElementById('loginFormContainer');
+  const signUpForm = document.getElementById('signUpFormContainer');
+  const switchToSignUp = document.getElementById('switchToSignUp');
+  const switchToLogin = document.getElementById('switchToLogin');
+  const loginBtn = document.getElementById('loginBtn');
+
+  function showOverlay() {
+    overlay.style.display = 'block';
+  }
+
+  function hideOverlay() {
+    overlay.style.display = 'none';
+  }
+
+  function toggleLoginDropdown() {
+    if (loginDropdown.style.display === 'block') {
+      loginDropdown.style.display = 'none';
+      hideOverlay();
+    } else {
+      loginDropdown.style.display = 'block';
+      showOverlay();
+      loginForm.style.display = 'block';
+      signUpForm.style.display = 'none';
+    }
+  }
+
+  if (loginBtn) {
+    loginBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleLoginDropdown();
+    });
+  }
+
+  if (switchToSignUp) {
+    switchToSignUp.addEventListener('click', (e) => {
+      e.preventDefault();
+      loginForm.style.display = 'none';
+      signUpForm.style.display = 'block';
+    });
+  }
+
+  if (switchToLogin) {
+    switchToLogin.addEventListener('click', (e) => {
+      e.preventDefault();
+      signUpForm.style.display = 'none';
+      loginForm.style.display = 'block';
+    });
+  }
+
+  // Clear form button
+  const clearFormBtn = document.getElementById('clearFormBtn');
+  if (clearFormBtn) {
+    clearFormBtn.addEventListener('click', () => {
+      const form = signUpForm.querySelector('form');
+      if (form) form.reset();
+    });
+  }
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', (e) => {
+    if (!loginDropdown.contains(e.target) && e.target !== loginBtn) {
+      loginDropdown.style.display = 'none';
+      hideOverlay();
+    }
+  });
+
+  // Close when clicking overlay
+  overlay.addEventListener('click', () => {
+    loginDropdown.style.display = 'none';
+    hideOverlay();
+  });
+});
+
+// CSRF Token function for AJAX
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+    const cookies = document.cookie.split(';');
+    for (let i = 0; i < cookies.length; i++) {
+      const cookie = cookies[i].trim();
+      if (cookie.substring(0, name.length + 1) === (name + '=')) {
+        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+        break;
+      }
+    }
+  }
+  return cookieValue;
+}
+document.getElementById("sendOtpBtn").addEventListener("click", function () {
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password_signup").value;
+
+    if (!name || !email || !password) {
+      showEmailAlert("Please fill in all fields before sending OTP.", "warning");
+      return;
+    }
+      const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z]).{8,}$/;
+    if (!passwordPattern.test(password)) {
+      showEmailAlert(
+        "Password must be at least 8 characters long and include both uppercase and lowercase letters.",
+        "danger"
+      );
+      return;
+    }
+
+    // Save data locally in case of error or reload
+    localStorage.setItem("signup_name", name);
+    localStorage.setItem("signup_email", email);
+    localStorage.setItem("signup_password", password);
+
+    fetch("{% url 'send_otp' %}", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": "{{ csrf_token }}",
+      },
+      body: JSON.stringify({ name, email, password })
+    })
+    .then(response => response.json())
+    .then(data => {
+      const msg = data.message || "OTP sent!";
+      const type = data.success ? "success" : "danger";
+      showEmailAlert(msg, type);
+      
+    })
+    .catch(error => {
+      showEmailAlert("Error sending OTP.", "danger");
+      console.error(error);
+    });
+  });
+
+</script>
+<script>
+  const themeToggle = document.getElementById('themeToggle');
+const logoImg = document.getElementById('logoImg');
+
+
+
+// Add listener for instant update when toggled
+themeToggle.addEventListener('change', () => {
+  if(themeToggle.checked){
+    document.body.classList.add('dark-theme');
+    
+  } else {
+    document.body.classList.remove('dark-theme');
+  
+  }
+});
+
+
+
+
+</script>
+<script>
+function checkNewMessages() {
+    fetch("{% url 'check_new_messages' %}")
+        .then(response => response.json())
+        .then(data => {
+            const badge = document.getElementById('msg-count-badge');
+            if (data.new) {
+                badge.textContent = data.count;
+                badge.style.display = 'inline-block';
+            } else {
+                badge.style.display = 'none';
+            }
+        });
+}
+
+// Check every 10 seconds
+setInterval(checkNewMessages, 1000);
+checkNewMessages();  // Initial call
+</script>

@@ -1,0 +1,234 @@
+<!-- Sidebar -->
+<aside class="sidebar">
+
+  <!-- User Profile -->
+  <div class="user-profile">
+    <div class="user-avatar">A</div>
+    <div class="user-name">Admin</div>
+  </div>
+
+  <!-- Nav Items -->
+  <ul class="sidebar-nav">
+    <li>
+      <a href="{% url 'dashboard_view' %}" class="{% if request.resolver_match.url_name == 'dashboard_view' or request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+        <i class="fas fa-tachometer-alt"></i>
+        <span>Dashboard</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'user_list' %}" class="{% if request.resolver_match.url_name == 'user_list' %}active{% endif %}">
+        <i class="fas fa-users"></i>
+        <span>Users</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'property_listing' %}" class="{% if request.resolver_match.url_name == 'property_listing' %}active{% endif %}">
+        <i class="fas fa-list-alt"></i>
+        <span>Listing</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'view_transaction_admin' %}" class="{% if request.resolver_match.url_name == 'view_transaction_admin' %}active{% endif %}">
+        <i class="fas fa-exchange-alt"></i>
+        <span>Transaction</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'listingfeeedit' %}" class="{% if request.resolver_match.url_name == 'listingfeeedit' %}active{% endif %}">
+        <i class="fas fa-money-bill-wave"></i>
+        <span>Listing Fee</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'settingss' %}" class="{% if request.resolver_match.url_name == 'settingss' %}active{% endif %}">
+        <i class="fas fa-cog"></i>
+        <span>Setting</span>
+      </a>
+    </li>
+  </ul>
+
+  <!-- Logout -->
+  <div class="logout">
+    <a href="{% url 'admin_logout' %}">
+      <i class="fas fa-sign-out-alt"></i>
+      <span>Logout</span>
+    </a>
+  </div>
+</aside>
+
+<style>
+  /* Sidebar container */
+  .sidebar {
+    width: 256px;
+    min-height: 100vh;
+    padding: 16px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 20px rgba(102, 110, 255, 0.3);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    border-radius: 0 20px 20px 0;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  /* Dark theme sidebar background */
+  .dark-theme .sidebar {
+    background: linear-gradient(135deg, #2e2f48 0%, #4c4f7f 100%);
+    box-shadow: 0 4px 30px rgba(50, 50, 120, 0.7);
+    color: #d3d3ff;
+  }
+
+  /* User profile section */
+  .user-profile {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px;
+    margin-bottom: 28px;
+    background-color: rgba(255 255 255 / 0.15);
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(102, 110, 255, 0.3);
+    backdrop-filter: blur(8px);
+    transition: background-color 0.3s ease;
+  }
+
+  .dark-theme .user-profile {
+    background-color: rgba(40, 40, 60, 0.6);
+    box-shadow: 0 6px 22px rgba(75, 80, 140, 0.8);
+  }
+
+  .user-avatar {
+    width: 52px;
+    height: 52px;
+    background: #ffffffcc;
+    color: #5b4cc6;
+    font-weight: 900;
+    font-size: 22px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 5px 20px rgba(102, 110, 255, 0.4);
+    transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .dark-theme .user-avatar {
+    background: #665ddb;
+    color: #d7d9ff;
+    box-shadow: 0 0 18px #7f7fff;
+  }
+
+  .user-name {
+    font-weight: 700;
+    font-size: 20px;
+    color: white;
+    text-shadow: 0 0 5px rgba(102, 110, 255, 0.7);
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+    margin-right: 40px;
+  }
+
+  .dark-theme .user-name {
+    color: #c5c8ff;
+    text-shadow: 0 0 8px rgba(120, 130, 255, 0.9);
+  }
+
+  /* Nav items */
+  .sidebar-nav {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+    flex-grow: 1;
+  }
+
+  .sidebar-nav li {
+    margin-bottom: 12px;
+  }
+
+  .sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+    color: white;
+    text-decoration: none;
+    border-radius: 20px;
+    transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+    font-size: 17px;
+    font-weight: 600;
+    box-shadow: 0 0 0 rgba(0,0,0,0);
+  }
+
+  .sidebar-nav a:hover {
+    background-color: rgba(102, 110, 255, 0.25);
+    box-shadow: 0 8px 24px rgba(102, 110, 255, 0.45);
+    color: #dadcff;
+  }
+
+  /* Dark theme nav links */
+  .dark-theme .sidebar-nav a {
+    color: #ccc;
+  }
+  .dark-theme .sidebar-nav a:hover {
+    background-color: rgba(130, 140, 255, 0.3);
+    box-shadow: 0 8px 28px rgba(130, 140, 255, 0.6);
+    color: #e0e5ff;
+  }
+
+  /* Active link style */
+  .sidebar-nav a.active {
+    background-color: rgba(102, 110, 255, 0.4);
+    box-shadow: 0 0 25px rgba(102, 110, 255, 0.8);
+    color: #edf1ff;
+  }
+  .dark-theme .sidebar-nav a.active {
+    background-color: rgba(140, 150, 255, 0.5);
+    box-shadow: 0 0 30px rgba(140, 150, 255, 0.9);
+    color: #f0f4ff;
+  }
+
+  /* Logout section */
+  .logout {
+    margin-top: auto;
+    padding-top: 30px;
+  }
+
+  .logout a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fca5a5; /* red-300 */
+    padding: 14px 20px;
+    border-radius: 20px;
+    text-decoration: none;
+    transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+    font-weight: 700;
+    font-size: 17px;
+    box-shadow: 0 0 0 rgba(0,0,0,0);
+  }
+
+  .logout a:hover {
+    color: white;
+    background-color: #ef4444; /* red-500 */
+    box-shadow: 0 10px 28px rgba(239, 68, 68, 0.8);
+  }
+
+  .dark-theme .logout a {
+    color: #fbb6b6;
+  }
+
+  .dark-theme .logout a:hover {
+    background-color: #b91c1c;
+    box-shadow: 0 10px 28px rgba(185, 28, 28, 0.9);
+  }
+
+  /* Icons */
+  .fas {
+    font-size: 20px;
+    transition: color 0.3s ease;
+  }
+
+  .dark-theme .fas {
+    color: #ccc;
+  }
+</style>

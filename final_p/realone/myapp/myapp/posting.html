@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Post Property</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    /* Your styles remain unchanged */
+
+    .post-container {
+      max-width: 800px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    .required {
+      color: red;
+      margin-right: 4px;
+    }
+
+    input[type="text"],
+    input[type="file"] {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+      box-sizing: border-box;
+    }
+
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .categories button {
+      padding: 8px 16px;
+      border: 1px solid #999;
+      background: #f2f2f2;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .categories button:hover {
+      background: #e0e0e0;
+    }
+
+    #map {
+      height: 300px;
+      margin-top: 20px;
+      border: 2px solid #ccc;
+      border-radius: 6px;
+    }
+
+    .drop-zone {
+      border: 2px dashed #ccc;
+      border-radius: 6px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      background: #f9f9f9;
+      position: relative;
+    }
+
+    .drop-zone.dragover {
+      background-color: #e6f7ff;
+      border-color: #3399ff;
+    }
+
+    .drop-zone input[type="file"] {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .preview-image {
+      margin-top: 10px;
+      max-width: 200px;
+      display: block;
+    }
+
+    .multi-preview {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .multi-preview img {
+      max-width: 100px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    .video-preview {
+      margin-top: 10px;
+      max-width: 300px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    video {
+      width: 100%;
+      height: auto;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 4px;
+      box-sizing: border-box;
+      resize: vertical;
+    }
+
+    /* Preview containers styled for clear display */
+    #thumbnail-preview,
+    #supplementary-preview,
+    #video-preview {
+      margin-top: 10px;
+      min-height: 50px;
+    }
+
+    /* Individual images in supplementary preview */
+    #supplementary-preview img {
+      max-width: 100px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    /* Thumbnail preview image */
+    #thumbnail-preview img {
+      max-width: 200px;
+      display: block;
+      margin-top: 10px;
+    }
+
+    /* Video preview */
+    #video-preview video {
+      width: 100%;
+      max-width: 300px;
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="post-container">
+    <h2>Post Property</h2>
+    <form method="post" enctype="multipart/form-data" action="#">
+      <!-- You can replace '#' with your form submit URL -->
+
+      <!-- For user_id, replace the value below dynamically if needed -->
+      <input type="hidden" name="user_id" value="12345" />
+      <p>User ID: 12345</p>
+
+      <div class="form-group">
+        <label><span class="required">*</span>I WANT TO</label>
+        <input type="radio" name="purpose" value="Sale" id="purpose-sale" />
+        <label for="purpose-sale" style="display:inline;">Sale</label>
+        <input type="radio" name="purpose" value="Rent" id="purpose-rent" />
+        <label for="purpose-rent" style="display:inline;">Rent</label>
+      </div>
+
+      <div class="form-group">
+        <label>Property Category</label>
+        <div class="categories">
+          <input type="hidden" name="category" id="category" />
+          <button type="button" onclick="setCategory('House')">House</button>
+          <button type="button" onclick="setCategory('Land')">Land</button>
+          <button type="button" onclick="setCategory('Flat')">Flat</button>
+          <button type="button" onclick="setCategory('Apartment')">Apartment</button>
+          <button type="button" onclick="setCategory('Business')">Business</button>
+          <button type="button" onclick="setCategory('Hostel')">Hostel</button>
+          <button type="button" onclick="setCategory('Off.space')">Off.space</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label><span class="required">*</span>Address</label>
+        <input type="text" id="address" name="address" placeholder="e.g. House number, Street name" />
+      </div>
+
+      <div class="form-group">
+        <label for="latitude">Latitude*</label>
+        <input type="text" id="latitude" name="latitude" />
+      </div>
+
+      <div class="form-group">
+        <label for="longitude">Longitude*</label>
+        <input type="text" id="longitude" name="longitude" />
+      </div>
+
+      <div id="map"></div>
+
+      <div class="form-group">
+        <label><span class="required">*</span>Thumbnail Image</label>
+        <div id="thumbnail-drop" class="drop-zone">
+          <span>Drag & Drop or Click to Upload Thumbnail</span>
+          <input type="file" id="thumbnail" name="thumbnail" accept="image/*" required />
+        </div>
+        <div id="thumbnail-preview" class="preview-image"></div>
+      </div>
+
+    <div class="form-group">
+  <label>Supplementary Images (Up to 4)</label>
+  <div id="supplementary-drop" class="drop-zone">
+    <span>Drag & Drop or Click to Upload Images</span>
+    <input type="file" id="supplementary" name="supplementary_images[]" accept="image/*" multiple />
+  </div>
+  <div id="supplementary-preview" class="multi-preview"></div>
+</div>
+
+      <div class="form-group">
+        <label>Property Video (Optional)</label>
+        <div id="video-drop" class="drop-zone">
+          <span>Drag & Drop or Click to Upload Video</span>
+          <input type="file" id="video" name="video" accept="video/*" />
+        </div>
+        <div id="video-preview" class="video-preview"></div>
+      </div>
+
+      <div class="form-group">
+        <label><span class="required">*</span>Property Title</label>
+        <input type="text" id="title" name="title" placeholder="Title..." required />
+      </div>
+
+      <div class="form-group">
+        <label><span class="required">*</span>Description</label>
+        <textarea id="description" name="description" rows="4" placeholder="Brief description..." required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label><span class="required">*</span>Property Size</label>
+        <div style="display: flex; gap: 10px;">
+          <input type="text" id="size" name="size" placeholder="Your property size" required />
+          <select id="sizeUnit" name="sizeUnit" required>
+            <option value="">Select Unit</option>
+            <!-- Ropani System -->
+            <option value="Ropani">Ropani</option>
+            <option value="Aana">Aana</option>
+            <option value="Paisa">Paisa</option>
+            <option value="Dam">Dam</option>
+
+            <!-- Bigha System -->
+            <option value="Bigha">Bigha</option>
+            <option value="Kattha">Kattha</option>
+            <option value="Dhur">Dhur</option>
+
+            <!-- Metric -->
+            <option value="Sq.feet">Sq. Feet</option>
+            <option value="Sq.meter">Sq. Meter</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label><span class="required">*</span>Property Price</label>
+        <input type="text" id="price" name="price" placeholder="e.g., 2500000 in around" required />
+      </div>
+
+      <div style="text-align: center; margin-top: 20px;">
+        <button type="submit" class="btn btn-primary">Submit</button>
+      </div>
+    </form>
+  </div>
+
+<script>
+ function setCategory(name) {
+  document.getElementById("category").value = name;
+}
+
+
+function initLeafletMap() {
+  const mapDiv = document.getElementById('map');
+  if (mapDiv && !mapDiv.dataset.mapLoaded) {
+    const defaultLat = 27.7172;
+    const defaultLng = 85.3240;
+
+    const map = L.map('map').setView([defaultLat, defaultLng], 13);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: 'hero honi'
+    }).addTo(map);
+
+    const marker = L.marker([defaultLat, defaultLng], { draggable: true }).addTo(map);
+
+    const latInput = document.getElementById('latitude');
+    const lngInput = document.getElementById('longitude');
+    const addressInput = document.getElementById('address');
+
+    function updateInputs(lat, lng) {
+      latInput.value = lat.toFixed(6);
+      lngInput.value = lng.toFixed(6);
+    }
+
+    function updateMarker(lat, lng) {
+      marker.setLatLng([lat, lng]);
+      map.setView([lat, lng], 13);
+      updateInputs(lat, lng);
+    }
+
+    marker.on('dragend', function () {
+      const { lat, lng } = marker.getLatLng();
+      updateInputs(lat, lng);
+    });
+
+    map.on('click', function (e) {
+      const { lat, lng } = e.latlng;
+      updateMarker(lat, lng);
+    });
+
+    latInput.addEventListener('change', () => {
+      const lat = parseFloat(latInput.value);
+      const lng = parseFloat(lngInput.value);
+      if (!isNaN(lat) && !isNaN(lng)) {
+        updateMarker(lat, lng);
+      }
+    });
+
+    lngInput.addEventListener('change', () => {
+      const lat = parseFloat(latInput.value);
+      const lng = parseFloat(lngInput.value);
+      if (!isNaN(lat) && !isNaN(lng)) {
+        updateMarker(lat, lng);
+      }
+    });
+
+    addressInput.addEventListener('change', () => {
+      const address = addressInput.value.trim();
+      if (address.length > 0) {
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`)
+          .then(response => response.json())
+          .then(data => {
+            if (data && data.length > 0) {
+              const lat = parseFloat(data[0].lat);
+              const lng = parseFloat(data[0].lon);
+              updateMarker(lat, lng);
+            } else {
+              alert("Address not found.");
+            }
+          })
+          .catch(err => {
+            console.error('Geocoding error:', err);
+            alert("Failed to geocode address.");
+          });
+      }
+    });
+
+    updateInputs(defaultLat, defaultLng);
+    mapDiv.dataset.mapLoaded = 'true'; // Prevent multiple inits
+
+    setTimeout(() => {
+      map.invalidateSize();
+    }, 200);
+  }
+}
+function initDropZone(dropZoneId, inputId, previewId, multiple = false, isVideo = false) {
+  const dropZone = document.getElementById(dropZoneId);
+  const fileInput = document.getElementById(inputId);
+  const preview = document.getElementById(previewId);
+
+  // Prevent double initialization: check if already initialized
+  if (dropZone.isInitialized) return; 
+  dropZone.isInitialized = true;
+
+  // Initialize fileList if doesn't exist
+  if (!dropZone.fileList) dropZone.fileList = [];
+
+  function preventDefaults(e) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+    dropZone.addEventListener(eventName, preventDefaults);
+  });
+
+  dropZone.addEventListener("dragenter", () => dropZone.classList.add("dragover"));
+  dropZone.addEventListener("dragover", () => dropZone.classList.add("dragover"));
+  dropZone.addEventListener("dragleave", (e) => {
+    if (!dropZone.contains(e.relatedTarget)) dropZone.classList.remove("dragover");
+  });
+  dropZone.addEventListener("drop", (e) => {
+    dropZone.classList.remove("dragover");
+    handleFiles(e.dataTransfer.files);
+  });
+
+  dropZone.addEventListener("click", () => fileInput.click());
+
+  fileInput.addEventListener("change", () => {
+    handleFiles(fileInput.files);
+    fileInput.value = ''; // Reset input so same file can be selected again
+  });
+
+  function handleFiles(files) {
+    const newFiles = Array.from(files);
+    if (multiple) {
+      if (dropZone.fileList.length + newFiles.length > 4) {
+        alert("You can upload up to 4 supplementary images only.");
+        return;
+      }
+      dropZone.fileList = dropZone.fileList.concat(newFiles);
+    } else {
+      dropZone.fileList = [newFiles[0]];
+    }
+    updatePreview();
+  }
+
+  function updatePreview() {
+    preview.innerHTML = '';
+    dropZone.fileList.forEach((file, index) => {
+      const wrapper = document.createElement('div');
+      wrapper.style.position = 'relative';
+      wrapper.style.display = 'inline-block';
+      wrapper.style.marginRight = '8px';
+
+      const deleteBtn = document.createElement('span');
+      deleteBtn.textContent = '✖';
+      deleteBtn.style.position = 'absolute';
+      deleteBtn.style.top = '2px';
+      deleteBtn.style.right = '2px';
+      deleteBtn.style.background = 'rgba(0,0,0,0.6)';
+      deleteBtn.style.color = '#fff';
+      deleteBtn.style.borderRadius = '50%';
+      deleteBtn.style.cursor = 'pointer';
+      deleteBtn.style.fontSize = '14px';
+      deleteBtn.style.padding = '2px 6px';
+      deleteBtn.title = 'Delete';
+
+      deleteBtn.onclick = () => {
+        dropZone.fileList.splice(index, 1);
+        updatePreview();
+      };
+
+      if (isVideo && file.type.startsWith("video/")) {
+        const video = document.createElement("video");
+        video.src = URL.createObjectURL(file);
+        video.controls = true;
+        video.style.maxWidth = '300px';
+        wrapper.appendChild(video);
+      } else if (file.type.startsWith("image/")) {
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(file);
+        img.style.maxWidth = multiple ? '100px' : '200px';
+        img.style.borderRadius = '4px';
+        wrapper.appendChild(img);
+      }
+
+      wrapper.appendChild(deleteBtn);
+      preview.appendChild(wrapper);
+    });
+  }
+
+  // Initial update to show already selected files if any
+  updatePreview();
+}
+
+// Call after each AJAX refresh of your dropzone container:
+function initAllDropZones() {
+  initDropZone("thumbnail-drop", "thumbnail", "thumbnail-preview", false, false);
+  initDropZone("supplementary-drop", "supplementary", "supplementary-preview", true, false);
+  initDropZone("video-drop", "video", "video-preview", false, true);
+}
+
+window.onload = function () {
+  initAllDropZones();
+};
+
+// After AJAX content replaced, call:
+function onAjaxContentReplaced() {
+  initAllDropZones();
+}
+
+// Optional: to refresh page every 2 minutes without losing state, better to refresh only parts using AJAX, not full reload
+// But if you want full reload every 2 mins:
+// setTimeout(() => { location.reload(); }, 120000);
+
+</script>
+
+
+
+</body>
+</html>
+
+
+
+
+
+
+
+{% comment %} 
+<div class="post-container">
+  <h2>Post Property</h2>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <input type="hidden" name="user_id" value="{{ user_id }}">
+    <p> {{ user_id }} </p>
+
+    <div class="form-group">
+      <label><span class="required">*</span>I WANT TO</label>
+      <input type="radio" name="purpose" value="Sale" /> Sale
+      <input type="radio" name="purpose" value="Rent" /> Rent
+    </div>
+
+    <div class="form-group">
+      <label>Property Category</label>
+      <div class="categories">
+        <input type="hidden" name="category" id="category" />
+        <button type="button" onclick="setCategory('House')">House</button>
+        <button type="button" onclick="setCategory('Land')">Land</button>
+        <button type="button" onclick="setCategory('Flat')">Flat</button>
+        <button type="button" onclick="setCategory('Apartment')">Apartment</button>
+        <button type="button" onclick="setCategory('Business')">Business</button>
+        <button type="button" onclick="setCategory('Hostel')">Hostel</button>
+        <button type="button" onclick="setCategory('Off.space')">Off.space</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label><span class="required">*</span>Address</label>
+      <input type="text" id="address" name="address" placeholder="e.g. House number, Street name" />
+    </div>
+
+    <div class="form-group">
+      <label for="latitude">Latitude*</label>
+      <input type="text" id="latitude" name="latitude" />
+    </div>
+
+    <div class="form-group">
+      <label for="longitude">Longitude*</label>
+      <input type="text" id="longitude" name="longitude" />
+    </div>
+
+    <div id="map"></div>
+
+    <div class="form-group">
+      <label><span class="required">*</span>Thumbnail Image</label>
+      <div id="thumbnail-drop" class="drop-zone">
+        <span>Drag & Drop or Click to Upload Thumbnail</span>
+        <input type="file" id="thumbnail" name="thumbnail" accept="image/*" required />
+      </div>
+      <div id="thumbnail-preview" class="preview-image"></div>
+    </div>
+
+    <div class="form-group">
+      <label>Supplementary Images (Up to 4)</label>
+      <div id="supplementary-drop" class="drop-zone">
+        <span>Drag & Drop or Click to Upload Images</span>
+        <input type="file" id="supplementary" name="supplementary_images" accept="image/*" multiple />
+      </div>
+      <div id="supplementary-preview" class="multi-preview"></div>
+    </div>
+
+    <div class="form-group">
+      <label>Property Video (Optional)</label>
+      <div id="video-drop" class="drop-zone">
+        <span>Drag & Drop or Click to Upload Video</span>
+        <input type="file" id="video" name="video" accept="video/*" />
+      </div>
+      <div id="video-preview" class="video-preview"></div>
+    </div>
+
+    <div class="form-group">
+      <label><span class="required">*</span>Property Title</label>
+      <input type="text" id="title" name="title" placeholder="Title..." required />
+    </div>
+
+    <div class="form-group">
+      <label><span class="required">*</span>Description</label>
+      <textarea id="description" name="description" rows="4" placeholder="Brief description..." required></textarea>
+    </div>
+
+    <div class="form-group">
+      <label><span class="required">*</span>Property Size</label>
+      <div style="display: flex; gap: 10px;">
+        <input type="text" id="size" name="size" placeholder="Your property size" required />
+        <select id="sizeUnit" name="sizeUnit" required>
+          <option value="">Select Unit</option>
+          <!-- Ropani System -->
+          <option value="Ropani">Ropani</option>
+          <option value="Aana">Aana</option>
+          <option value="Paisa">Paisa</option>
+          <option value="Dam">Dam</option>
+
+          <!-- Bigha System -->
+          <option value="Bigha">Bigha</option>
+          <option value="Kattha">Kattha</option>
+          <option value="Dhur">Dhur</option>
+
+          <!-- Metric -->
+          <option value="Sq.feet">Sq. Feet</option>
+          <option value="Sq.meter">Sq. Meter</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label><span class="required">*</span>Property Price</label>
+      <input type="text" id="price" name="price" placeholder="e.g., 2500000 in around" required />
+    </div>
+
+    <div style="text-align: center; margin-top: 20px;">
+      <button type="submit" class="btn btn-primary">Submit</button>
+    </div>
+
+  </form>
+</div> {% endcomment %}

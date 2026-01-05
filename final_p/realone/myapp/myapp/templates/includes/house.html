@@ -1,0 +1,148 @@
+{% comment %} {% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Houses</title>
+
+  <!-- Poppins font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Global Styles */
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: #121212;
+      color: #ffffff;
+      animation: fadeInPage 0.8s ease-in-out forwards;
+    }
+
+    @keyframes fadeInPage {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    header {
+      padding: 2rem;
+      text-align: center;
+      background: linear-gradient(135deg, #0a0a0a, #1f1f1f);
+      box-shadow: 0 4px 15px rgba(0, 191, 255, 0.3);
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-weight: 600;
+      font-size: 2.8rem;
+      margin: 0;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #00BFFF;
+      text-shadow: 0 0 12px rgba(0, 191, 255, 0.4);
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1rem 3rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+
+    .house-card {
+      background: #1e1e1e;
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 191, 255, 0.25);
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border: 1px solid #2b2b2b;
+    }
+
+    .house-card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 35px rgba(0, 191, 255, 0.5);
+    }
+
+    .house-image {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .house-info {
+      padding: 1rem 1.25rem;
+    }
+
+    .house-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin: 0 0 0.5rem;
+      color: #00BFFF;
+      text-shadow: 0 0 6px rgba(0, 191, 255, 0.3);
+    }
+
+    .house-description {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #c0c0c0;
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  {% include 'includes/navbar.html' %}
+
+  <header>
+    <h1>Houses for You</h1>
+  </header>
+
+  <main>
+    <!-- House cards -->
+    <article class="house-card" tabindex="0">
+      <img src="{% static 'images/house1.jpg' %}" alt="Modern House" class="house-image" />
+      <div class="house-info">
+        <h2 class="house-title">Modern Family Home</h2>
+        <p class="house-description">A spacious 4-bedroom family home with a large backyard, perfect for gatherings and relaxation.</p>
+      </div>
+    </article>
+
+    <article class="house-card" tabindex="0">
+      <img src="{% static 'images/house2.jpg' %}" alt="Luxury Villa" class="house-image" />
+      <div class="house-info">
+        <h2 class="house-title">Luxury Villa</h2>
+        <p class="house-description">Experience the finest luxury with a private pool, garden, and modern amenities.</p>
+      </div>
+    </article>
+
+    <article class="house-card" tabindex="0">
+      <img src="{% static 'images/house3.jpg' %}" alt="Cozy Cottage" class="house-image" />
+      <div class="house-info">
+        <h2 class="house-title">Cozy Cottage</h2>
+        <p class="house-description">A charming cottage nestled in nature, ideal for peaceful countryside living.</p>
+      </div>
+    </article>
+
+    <article class="house-card" tabindex="0">
+      <img src="{% static 'images/house4.jpg' %}" alt="Urban Apartment" class="house-image" />
+      <div class="house-info">
+        <h2 class="house-title">Urban Apartment</h2>
+        <p class="house-description">Stylish 2-bedroom apartment located in the heart of the city, close to all amenities.</p>
+      </div>
+    </article>
+  </main>
+
+</body>
+</html> {% endcomment %}
+{% include 'includes/navbar.html' %}

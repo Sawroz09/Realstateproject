@@ -1,0 +1,142 @@
+{% extends "post.html" %}
+{% block content %}
+
+<!-- Inline CSS for quick implementation -->
+<style>
+  @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css');
+
+  .billing-container {
+    max-width: 950px;
+    margin: 40px auto;
+    padding: 10px;
+    font-family: 'Segoe UI', sans-serif;
+    animation: fadeIn 1s ease-in-out;
+  }
+
+  .billing-header {
+    font-size: 2.5rem;
+    color: #3f51b5;
+    text-align: center;
+    margin-bottom: 40px;
+    font-weight: 600;
+    position: relative;
+    animation: slideDown 0.7s ease;
+  }
+
+  .billing-card {
+    background: linear-gradient(to right, #f1f4ff, #eaf0ff);
+    border-left: 8px solid #3f51b5;
+    padding: 20px 25px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    opacity: 0;
+    animation: fadeSlideIn 0.6s forwards;
+  }
+
+  .billing-card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+  }
+
+  .billing-card p {
+    margin: 10px 0;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+  }
+
+  .billing-card i {
+    margin-right: 10px;
+    color: #3f51b5;
+    min-width: 20px;
+  }
+
+  .no-records {
+    text-align: center;
+    font-style: italic;
+    color: #888;
+    margin-top: 50px;
+  }
+
+  /* Animations */
+  @keyframes fadeSlideIn {
+    from {
+      transform: translateY(40px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0px);
+      opacity: 1;
+    }
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    } to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideDown {
+    from {
+      transform: translateY(-20px);
+      opacity: 0;
+    } to {
+      transform: translateY(0px);
+      opacity: 1;
+    }
+  }
+
+
+  body.dark-theme .billing-container {
+    background-color: #000;
+    color: #ddd;
+  }
+
+  body.dark-theme .billing-header {
+    color: #90caf9; /* light blue */
+  }
+
+  body.dark-theme .billing-card {
+    background: #111; /* dark card background */
+    border-left: 8px solid #90caf9;
+    box-shadow: 0 6px 18px rgba(255, 255, 255, 0.05);
+  }
+
+  body.dark-theme .billing-card:hover {
+    box-shadow: 0 10px 24px rgba(255, 255, 255, 0.1);
+  }
+
+  body.dark-theme .billing-card i {
+    color: #90caf9; /* icon color */
+  }
+
+  body.dark-theme .no-records {
+    color: #aaa;
+  }
+</style>
+
+<div class="billing-container">
+  <h2 class="billing-header">🧾 All Billing Records</h2>
+
+  {% for payment in payments %}
+    <div class="billing-card" style="animation-delay: {{ forloop.counter0|add:"0.2"|floatformat:1 }}s;">
+      <p><i class="fas fa-receipt"></i> <strong>Transaction ID:</strong>&nbsp; {{ payment.transaction_id }}</p>
+      <p><i class="fas fa-heading"></i> <strong>Title:</strong>&nbsp; {{ payment.title }}</p>
+      <p><i class="fas fa-layer-group"></i> <strong>Category:</strong>&nbsp; {{ payment.category}}</p>
+
+      <p><i class="fas fa-clipboard-list"></i> <strong>Purpose:</strong>&nbsp; {{ payment.purpose }}</p>
+      <p><i class="fas fa-rupee-sign"></i> <strong>Amount:</strong>&nbsp; ₹{{ payment.amount }}</p>
+      <p><i class="fas fa-check-circle"></i> <strong>Status:</strong>&nbsp; {{ payment.status }}</p>
+            
+      <p><i class="fas fa-calendar-alt"></i> <strong>Date:</strong>&nbsp; {{ payment.created_at|date:"Y-m-d H:i" }}</p>
+    </div>
+  {% empty %}
+    <p class="no-records">No billing records found.</p>
+  {% endfor %}
+</div>
+
+{% endblock %}

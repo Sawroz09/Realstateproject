@@ -1,0 +1,273 @@
+<!-- accounts/templates/pages/transaction.html -->
+{% extends 'admin/base.html' %}
+
+{% block css %}
+<style>
+    .transactions-container {
+        margin-top: 130px;
+        padding: 0 20px 20px 20px;
+    }
+
+    .transactions-table-container {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px var(--shadow);
+        overflow: hidden;
+        overflow-x: auto;
+    }
+
+    .table-header {
+        background: #f8f9fa;
+        padding: 15px 20px;
+        border-bottom: 1px solid #dee2e6;
+        font-weight: 600;
+        white-space: nowrap;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .search-bar {
+        width: 220px;
+        padding: 8px 14px;
+        font-size: 14px;
+        border-radius: 8px;
+        border: 2px solid #cbd5e0;
+        background-color: #f8fafc;
+        transition: all 0.3s ease;
+    }
+
+    .search-bar:focus {
+        outline: none;
+        border-color: #667eea;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+    }
+
+    .transactions-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .transactions-table th,
+    .transactions-table td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .transactions-table th {
+        background: #f8f9fa;
+        font-weight: 600;
+        color: #333;
+        font-size: 13px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+    .transactions-table tr:hover {
+        background: #f8f9fa;
+    }
+
+    .dark-theme .transactions-table-container,
+    .dark-theme .table-header {
+        background: #1e293b;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    }
+
+    .dark-theme .table-header {
+        background: #334155;
+        color: #e2e8f0;
+        border-bottom: 1px solid #475569;
+    }
+
+    .dark-theme .transactions-table th {
+        background: #334155;
+        color: #f1f5f9;
+    }
+
+    .dark-theme .transactions-table td {
+        color: #e2e8f0;
+        border-bottom: 1px solid #475569;
+    }
+
+    .dark-theme .transactions-table tr:hover {
+        background: #2d3748;
+    }
+
+    .dark-theme .search-bar {
+        background-color: #2d3748;
+        color: #f1f5f9;
+        border-color: #4a5568;
+    }
+
+    .dark-theme .search-bar:focus {
+        background: #1a202c;
+        border-color: #667eea;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 20px 0;
+    }
+
+    .pagination a,
+    .pagination span {
+        min-width: 40px;
+        text-align: center;
+        padding: 8px 14px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 9999px;
+        border: 1px solid #ddd;
+        color: #333;
+        background-color: #f8f9fa;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .pagination .current {
+        background-color: var(--primary-color, #3b82f6);
+        color: #fff;
+        border-color: var(--primary-color, #3b82f6);
+        font-weight: 600;
+    }
+
+    .pagination .disabled {
+        color: #aaa;
+        background-color: #f0f0f0;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    .dark-theme .pagination a,
+    .dark-theme .pagination span {
+        background-color: #334155;
+        color: #e2e8f0;
+        border-color: #475569;
+    }
+
+    .dark-theme .pagination .current {
+        background-color: #3b82f6;
+        color: white;
+    }
+
+    .dark-theme .pagination a:hover {
+        background-color: #475569;
+        color: #fff;
+    }
+
+    .dark-theme .pagination .disabled {
+        background-color: #1e293b;
+        color: #64748b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="transactions-container">
+
+    <div class="transactions-table-container">
+        <div class="table-header">
+            <span><i class="fas fa-list"></i> All Transactions ({{ transactions|length }})</span>
+            <input type="text" class="search-bar" placeholder="Search transactions...">
+        </div>
+
+        <table class="transactions-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Title</th>
+                    <th>Purpose</th>
+                    <th>Transaction ID</th>
+                    <th>User ID</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Created At</th>
+                </tr>
+            </thead>
+            <tbody id="transaction-table-body">
+                {% for tx in page_obj %}
+                <tr>
+                    <td>{{ forloop.counter|add:page_obj.start_index|add:"-1" }}</td>
+                    <td title="{{ tx.title }}">{{ tx.title }}</td>
+                    <td>{{ tx.purpose }}</td>
+                    <td>{{ tx.transaction_id }}</td>
+                    <td>{{ tx.user_id }}</td>
+                    <td>Rs. {{ tx.amount|floatformat:2 }}</td>
+                    <td>
+                        {% if tx.status == "Completed" %}
+                            <span class="status-badge badge-active">{{ tx.status }}</span>
+                        {% elif tx.status == "Pending" %}
+                            <span class="status-badge" style="background-color: #fff3cd; color: #856404;">{{ tx.status }}</span>
+                        {% elif tx.status == "Failed" %}
+                            <span class="status-badge badge-inactive">{{ tx.status }}</span>
+                        {% else %}
+                            <span class="status-badge" style="background-color: #e2e3e5; color: #383d41;">{{ tx.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ tx.created_at|date:"M d, Y H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; color: #666; padding: 20px;">No transactions found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1">&laquo;</a>
+                <a href="?page={{ page_obj.previous_page_number }}">Prev</a>
+            {% else %}
+                <span class="disabled">&laquo;</span>
+                <span class="disabled">Prev</span>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <span class="current">{{ num }}</span>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <a href="?page={{ num }}">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">Next</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}">&raquo;</a>
+            {% else %}
+                <span class="disabled">Next</span>
+                <span class="disabled">&raquo;</span>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+{% block js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.querySelector('.search-bar');
+    const rows = document.querySelectorAll('#transaction-table-body tr');
+
+    searchInput.addEventListener('input', function () {
+        const query = this.value.toLowerCase();
+
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(query) ? '' : 'none';
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Image Upload Preview</title>
+  <style>
+    .upload-container {
+      max-width: 400px;
+      margin: 40px auto;
+      padding: 20px;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+      text-align: center;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .upload-title {
+      font-size: 1.5rem;
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    .file-input {
+      padding: 10px 15px;
+      border-radius: 8px;
+      border: 2px dashed #ccc;
+      background-color: #f9f9f9;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 10px;
+    }
+
+    .file-input:hover {
+      border-color: #666;
+      background-color: #f0f0f0;
+    }
+
+    .preview-container {
+      margin-top: 20px;
+      padding: 15px;
+      border: 2px solid #ddd;
+      border-radius: 12px;
+      background: #fafafa;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      display: none; /* hidden initially */
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .preview-img {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 12px;
+      object-fit: cover;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      display: block;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="upload-container">
+    <div class="upload-title">Upload an Image to Preview</div>
+    <input type="file" id="imageInput" accept="image/*" class="file-input" />
+  </div>
+
+  <div class="preview-container" id="previewContainer">
+    <img id="imagePreview" class="preview-img" alt="Image Preview" />
+  </div>
+
+  <script>
+    const imageInput = document.getElementById('imageInput');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewContainer = document.getElementById('previewContainer');
+
+    imageInput.addEventListener('change', function () {
+      const file = this.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          imagePreview.src = e.target.result;
+          previewContainer.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      } else {
+        imagePreview.src = '';
+        previewContainer.style.display = 'none';
+      }
+    });
+  </script>
+
+</body>
+</html>

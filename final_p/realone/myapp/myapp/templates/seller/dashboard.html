@@ -1,0 +1,146 @@
+{% extends "post.html" %}
+
+{% block content %}
+<style>
+.dashboard-container {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 30px;
+  padding: 40px 20px;
+}
+.dashboard-card {
+  flex: 1 1 250px;
+  max-width: 300px;
+  padding: 30px;
+  text-align: center;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0px 8px 22px rgba(0, 0, 0, 0.1);
+  font-family: 'Segoe UI', Arial, sans-serif;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.dashboard-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0px 12px 30px rgba(0, 0, 0, 0.15);
+}
+.dashboard-icon {
+  font-size: 3rem;
+  margin-bottom: 15px;
+}
+.dashboard-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #34495e;
+}
+.dashboard-count {
+  font-size: 2rem;
+  font-weight: bold;
+  color: #2980b9;
+}
+.card-total {
+  border-left: 5px solid #3498db;
+}
+.card-sale {
+  border-left: 5px solid #27ae60;
+}
+.card-sold {
+  border-left: 5px solid #e74c3c;
+}
+.chart-container {
+  max-width: 500px;
+  margin: 40px auto;
+}
+@media (max-width: 768px) {
+  .dashboard-container {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+</style>
+
+<div class="dashboard-container">
+  <!-- Total Properties Posted -->
+  <div class="dashboard-card card-total">
+    <div class="dashboard-icon">🏠</div>
+    <div class="dashboard-title">Total Properties Posted</div>
+    <div class="dashboard-count">{{ count_total }}</div>
+  </div>
+
+  <!-- Properties for Sale -->
+  <div class="dashboard-card card-sale">
+    <div class="dashboard-icon">💵</div>
+    <div class="dashboard-title">Properties for Sale</div>
+    <div class="dashboard-count">{{ count_for_sale }}</div>
+  </div>
+
+  <!-- Properties Sold -->
+  <div class="dashboard-card card-sold">
+    <div class="dashboard-icon">✅</div>
+    <div class="dashboard-title">Properties Sold</div>
+    <div class="dashboard-count">{{ count_sold }}</div>
+  </div>
+</div>
+
+<!-- Pie Chart Section -->
+<div class="chart-container">
+  <canvas id="propertyChart"></canvas>
+</div>
+
+{% endblock %}
+
+{% block bscripts %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Data Labels Plugin -->
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+
+<script>
+  const total = {{ count_total|default:0 }};
+  const forSale = {{ count_for_sale|default:0 }};
+  const sold = {{ count_sold|default:0 }};
+  const data = [total, forSale, sold];
+
+  const ctx = document.getElementById('propertyChart').getContext('2d');
+  const propertyChart = new Chart(ctx, {
+    type: 'pie',
+    data: {
+      labels: ['Total Posted', 'For Sale', 'Sold'],
+      datasets: [{
+        data: data,
+        backgroundColor: ['#3498db', '#27ae60', '#e74c3c'],
+        hoverOffset: 10,
+      }]
+    },
+    options: {
+      plugins: {
+        legend: {
+          position: 'bottom',
+        },
+        title: {
+          display: true,
+          text: 'Property Status Distribution',
+          font: {
+            size: 18,
+            weight: 'bold',
+          },
+        },
+        datalabels: {
+          color: '#fff',
+          font: {
+            weight: 'bold',
+          },
+          formatter: (value, context) => {
+            const sum = context.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+            const percentage = sum ? (value / sum * 100).toFixed(1) + '%' : '0%';
+            return percentage;
+          }
+        }
+      },
+      responsive: true,
+    },
+    plugins: [ChartDataLabels]  // Register the plugin
+  });
+</script>
+{% endblock %}
+

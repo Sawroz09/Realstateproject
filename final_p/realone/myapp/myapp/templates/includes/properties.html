@@ -1,0 +1,435 @@
+<!-- Add Google Fonts for premium typography -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+
+<style>
+/* =============== GENERAL STRUCTURE =============== */
+body {
+    padding-top: 100px;
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    background-color: #f9f9f9;
+    color: #333;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body.dark-theme {
+    background-color: #0d0d0d;
+    color: #e0e0e0;
+}
+
+/* =============== NAVBAR =============== */
+.navbar-fixed {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    background-color: white;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+body.dark-theme .navbar-fixed {
+    background-color: #1a1a1a;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* =============== FILTER BAR =============== */
+.filter-bar-fixed {
+    background: #f5f5f5;
+    color: #333;
+    border-bottom: 1px solid #eee;
+    transition: background 0.3s ease;
+}
+body.dark-theme .filter-bar-fixed {
+    background: rgba(30, 30, 30, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #fff;
+    border-bottom: 1px solid #333;
+}
+
+.filter-bar-fixed a {
+    padding: 8px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    background: #007BFF;
+    color: white;
+}
+
+body.dark-theme .filter-bar-fixed a {
+    color: white !important;
+    background-color: #5a5a5a !important;
+}
+
+body.dark-theme .filter-bar-fixed a[style*="black"] {
+    background-color: #c82333 !important;
+    box-shadow: 0 0 12px rgba(200, 35, 51, 0.3);
+}
+
+/* =============== PROPERTY CONTAINER =============== */
+#property-container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 24px;
+    background-color: #f9f9f9;
+    border-radius: 16px;
+    max-width: 1300px;
+    margin: 0 auto;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    transition: background-color 0.3s ease;
+}
+body.dark-theme #property-container {
+    background-color: #121212;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* =============== PROPERTY CARD =============== */
+.property-card {
+    display: flex;
+    flex-direction: row;
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid #f0f0f0;
+    animation: fadeInUp 0.6s ease forwards;
+    opacity: 0;
+    transform: translateY(10px);
+}
+.property-card:nth-child(1) { animation-delay: 0.1s; }
+.property-card:nth-child(2) { animation-delay: 0.2s; }
+.property-card:nth-child(3) { animation-delay: 0.3s; }
+
+.property-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+}
+
+body.dark-theme .property-card {
+    background: #1e1e1e;
+    color: #e0e0e0;
+    border: 1px solid #333;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+body.dark-theme .property-card:hover {
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+}
+
+/* Text colors */
+.property-card p {
+    font-size: 0.9rem;
+    color: #555;
+    margin: 8px 0;
+    line-height: 1.5;
+}
+body.dark-theme .property-card p {
+    color: #ccc;
+}
+
+/* Headings */
+.property-card h3 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    color: #222;
+    margin: 0 0 8px;
+    letter-spacing: -0.02em;
+}
+body.dark-theme .property-card h3 {
+    color: #fff;
+}
+
+/* =============== IMAGE SECTION =============== */
+.property-card img {
+    transition: transform 0.5s ease;
+}
+.property-card:hover img {
+    transform: scale(1.05);
+}
+
+/* SOLD Overlay */
+.property-card .sold-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.55);
+    color: #ff4757;
+    font-size: 2.2rem;
+    font-weight: bold;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+    animation: pulseFade 1.2s ease-in-out infinite alternate;
+    z-index: 2;
+}
+
+@keyframes pulseFade {
+    from {
+        opacity: 0.7;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1.02);
+    }
+}
+
+/* =============== ACTION BUTTONS =============== */
+.action-buttons a,
+.action-buttons button {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.action-buttons a {
+    background: linear-gradient(135deg, #a084e8, #7f5af0);
+}
+.action-buttons a:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(127, 90, 240, 0.3);
+}
+
+.action-buttons button {
+    background-color: #6c757d;
+    color: white;
+}
+.action-buttons button.active {
+    background: linear-gradient(135deg, #c82333, #a01d26);
+}
+.action-buttons button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(200, 35, 51, 0.3);
+}
+
+body.dark-theme .action-buttons button {
+    background-color: #5a5a5a;
+    color: white;
+}
+body.dark-theme .action-buttons button.active {
+    background: linear-gradient(135deg, #c82333, #e63946);
+}
+
+/* =============== PAGINATION =============== */
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 30px 0;
+    flex-wrap: wrap;
+}
+
+.pagination a,
+.pagination span {
+    padding: 10px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.pagination a {
+    border: 1px solid #ddd;
+    color: #555;
+    background: white;
+}
+.pagination a:hover {
+    background: #007BFF;
+    color: white;
+    border-color: #007BFF;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0, 123, 255, 0.2);
+}
+
+body.dark-theme .pagination a {
+    border-color: #444;
+    color: #ccc;
+    background-color: #2b2b2b;
+}
+body.dark-theme .pagination a:hover {
+    background: #007BFF;
+    color: white;
+    border-color: #007BFF;
+}
+
+.pagination span {
+    background: #007BFF;
+    color: white;
+    font-weight: bold;
+    box-shadow: 0 0 0 2px #007BFF40;
+}
+
+/* =============== ANIMATIONS =============== */
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInZoom {
+    0% {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+</style>
+
+<!-- NAVBAR -->
+<div class="navbar-fixed">
+    {% include 'includes/navbar.html' %}
+</div>
+
+<body id="body" class="dark-theme"> <!-- Added closing > -->
+
+<!-- FILTER BAR -->
+<div class="filter-bar-fixed">
+    <div style="max-width: 1300px; margin: 0 auto; padding: 0 20px;">
+        <div style="display: flex; gap: 12px; padding: 12px 0;">
+            <a href="?filter=all{% if properties.number %}&page={{ properties.number }}{% endif %}"
+               style="padding: 8px 16px; border-radius: 6px; text-decoration: none;
+               background: {% if filter_option == 'all' %}black{% else %}#007BFF{% endif %}; 
+               color: white;">All</a>
+
+            <a href="?filter=active{% if properties.number %}&page={{ properties.number }}{% endif %}"
+               style="padding: 8px 16px; border-radius: 6px; text-decoration: none;
+               background: {% if filter_option == 'active' %}black{% else %}#28a745{% endif %}; 
+               color: white;">Active</a>
+
+            <a href="?filter=sold{% if properties.number %}&page={{ properties.number }}{% endif %}"
+               style="padding: 8px 16px; border-radius: 6px; text-decoration: none;
+               background: {% if filter_option == 'sold' %}black{% else %}#dc3545{% endif %}; 
+               color: white;">Sold</a>
+        </div>
+    </div>
+</div>
+
+<!-- PROPERTY LIST -->
+<div id="property-container">
+    {% for property in properties %}
+    <div class="property-card" data-sold="{{ property.sold_status }}">
+
+        <!-- IMAGE SECTION -->
+        <div style="position: relative; width: 300px; height: 200px; flex-shrink: 0; overflow: hidden;">
+            <img 
+                src="{{ property.thumbnail_image.url }}" 
+                alt="{{ property.title }}"
+                style="width: 100%; height: 100%; object-fit: cover;
+                transition: filter 0.3s ease;
+                {% if property.sold_status %}filter: blur(4px);{% endif %}">
+
+            {% if property.sold_status %}
+            <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+                display: flex; align-items: center; justify-content: center;
+                background-color: rgba(0,0,0,0.4);
+                color: red; font-size: 2rem; font-weight: bold;
+                text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+                animation: fadeInZoom 1s ease forwards;">
+                SOLD
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- DETAILS SECTION -->
+        <div style="flex: 1; padding: 15px; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <h3 style="font-size: 1.3rem; font-weight: bold; margin: 0;">{{ property.title }}</h3>
+                <p>
+                    <strong>Purpose:</strong> {{ property.purpose }} |
+                    <strong>Category:</strong> {{ property.category }} |
+                    <strong>Size:</strong> {{ property.size }} {{ property.size_unit }}<br>
+                    <strong>Address:</strong> {{ property.address }}<br>
+                    <strong>Price:</strong> Rs. {{ property.price }}<br>
+                    <strong>Posted:</strong> {{ property.posted_at }}<br>
+                    <strong>Status:</strong>
+                    <span style="color:{% if property.sold_status %}red{% else %}green{% endif %}; font-weight: bold;">
+                        {% if property.sold_status %}Sold{% else %}Available{% endif %}
+                    </span>
+                </p>
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="action-buttons" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                <a href="{% url 'property_detail' property.id %}" 
+                   >
+                    View Details
+                </a>
+
+                <button 
+                    onclick="toggleWatchlist({{ property.id }})"
+                    id="watchlist-btn-{{ property.id }}"
+                    class="{% if property.id in active_watchlist_property_ids %}active{% endif %}"
+                    style="border: none; cursor: pointer; color: white; ">
+                    {% if property.id in active_watchlist_property_ids %}
+                        Remove from Watchlist
+                    {% else %}
+                        Add to Watchlist
+                    {% endif %}
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- PAGINATION -->
+<div class="pagination" style="display:flex; justify-content:center; gap: 10px; margin: 30px 0;">
+    {% if properties.has_previous %}
+        <a href="?filter={{ filter_option }}&page={{ properties.previous_page_number }}">&laquo; Prev</a>
+    {% endif %}
+
+    {% for i in properties.paginator.page_range %}
+        {% if properties.number == i %}
+            <span>{{ i }}</span>
+        {% else %}
+            <a href="?filter={{ filter_option }}&page={{ i }}">{{ i }}</a>
+        {% endif %}
+    {% endfor %}
+
+    {% if properties.has_next %}
+        <a href="?filter={{ filter_option }}&page={{ properties.next_page_number }}">Next &raquo;</a>
+    {% endif %}
+</div>
+
+{% include 'includes/footer.html' %}
+
+<!-- JS: Watchlist Toggle -->
+<script>
+function toggleWatchlist(propertyId) {
+    fetch(`/watchlist/toggle/${propertyId}/`, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        const btn = document.getElementById(`watchlist-btn-${propertyId}`);
+        if (data.is_active) {
+            btn.innerText = "Remove from Watchlist";
+            btn.classList.add("active");
+        } else {
+            btn.innerText = "Add to Watchlist";
+            btn.classList.remove("active");
+        }
+    });
+}
+</script>

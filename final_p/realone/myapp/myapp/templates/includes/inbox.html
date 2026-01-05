@@ -1,0 +1,1766 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inbox -Sajilo Karobar</title>
+  <style>
+  * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  background-color: #f3f4f6;
+  color: #1f2937;
+  overflow-y: auto;
+  background-image: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+  min-height: 100vh;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0) 70%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.navbar {
+  position: static;
+  background: linear-gradient(to right, #4f46e5, #7c3aed);
+  padding: 12px 24px;
+  box-shadow: 0 2px 12px rgba(79, 70, 229, 0.2);
+  color: white;
+  font-weight: 600;
+  font-size: 20px;
+  text-align: center;
+  z-index: 10;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.container {
+  display: flex;
+  height: calc(100vh - 60px);
+  margin: 80px auto;
+  max-width: 1100px;
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: white;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1), 0 2px 5px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transform: translateY(0);
+  animation: containerAppear 0.6s ease-out forwards;
+}
+
+@keyframes containerAppear {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Sidebar */
+.sidebar {
+  width: 300px;
+  border-right: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(to bottom, #ffffff, #f8fafc);
+  position: relative;
+}
+
+.sidebar::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.05), transparent);
+}
+
+.sidebar-header {
+  padding: 16px;
+  border-bottom: 1px solid #e5e7eb;
+  background: linear-gradient(to right, #f9fafb, #f3f4f6);
+  position: relative;
+}
+
+.sidebar-header::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(0, 0, 0, 0.1), transparent);
+}
+
+.sidebar-header h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2937;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.sidebar-header h2::before {
+  content: "✉️";
+  font-size: 16px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.1));
+}
+
+.contacts-list {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #e5e7eb #f9fafb;
+}
+
+.contacts-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.contacts-list::-webkit-scrollbar-track {
+  background: #f9fafb;
+  border-radius: 3px;
+}
+
+.contacts-list::-webkit-scrollbar-thumb {
+  background: #e5e7eb;
+  border-radius: 3px;
+}
+
+.contacts-list::-webkit-scrollbar-thumb:hover {
+  background: #d1d5db;
+}
+
+.contact-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid #f3f4f6;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border-left: 3px solid transparent;
+  overflow: hidden;
+}
+
+.contact-item:hover {
+  background-color: #f9fafb;
+  transform: translateX(2px);
+  box-shadow: inset 4px 0 0 #e5e7eb;
+}
+
+.contact-item.active {
+  background-color: #f0f4ff;
+  border-left-color: #4f46e5;
+  box-shadow: inset 4px 0 0 #4f46e5;
+  font-weight: 500;
+}
+
+.contact-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(79, 70, 229, 0.03) 0%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.contact-item:hover::before {
+  opacity: 1;
+}
+
+.contact-avatar-wrapper {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  margin-right: 12px;
+}
+
+.contact-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 500;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  border: 2px solid white;
+  transition: transform 0.3s ease;
+}
+
+.contact-avatar:hover {
+  transform: scale(1.05);
+}
+
+.contact-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  transition: transform 0.3s ease;
+}
+
+.status-dot {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background-color: #9ca3af;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);
+  transition: all 0.3s ease;
+}
+
+.status-dot.online {
+  background-color: #22c55e;
+  animation: pulse 1.5s infinite;
+  box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.8);
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+  70% { transform: scale(1.15); box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+.contact-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.contact-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.contact-name {
+  font-weight: 500;
+  color: #111827;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  transition: color 0.3s ease;
+}
+
+.contact-time {
+  font-size: 12px;
+  color: #6b7280;
+  min-width: 45px;
+  text-align: right;
+  margin-left: 8px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+}
+
+.contact-message {
+  font-size: 13px;
+  color: #6b7280;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 2px;
+  opacity: 0.9;
+}
+
+.unread-badge {
+  background-color: #ef4444;
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 4px 8px;
+  border-radius: 12px;
+  margin-left: auto;
+  align-self: center;
+  margin-right: 12px;
+  box-shadow: 0 1px 3px rgba(239, 68, 68, 0.3);
+  min-width: 20px;
+  text-align: center;
+  animation: popIn 0.3s ease;
+  transform-origin: center right;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+@keyframes popIn {
+  0% { transform: scale(0); opacity: 0; }
+  70% { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Chat area */
+.chat-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23f3f4f6' fill-opacity='0.4'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  position: relative;
+}
+
+.chat-area::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.05), transparent);
+}
+
+.chat-header {
+  padding: 16px;
+  border-bottom: 1px solid #e5e7eb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(to right, #f9fafb, #f3f4f6);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  position: relative;
+}
+
+.chat-header::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(0, 0, 0, 0.1), transparent);
+}
+
+.chat-header-left {
+  display: flex;
+  align-items: center;
+}
+
+.chat-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 500;
+  margin-right: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  border: 2px solid white;
+  transition: transform 0.3s ease;
+}
+
+.chat-avatar:hover {
+  transform: scale(1.05);
+}
+
+.chat-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.chat-name {
+  font-weight: 600;
+  color: #1f2937;
+  font-size: 16px;
+  letter-spacing: -0.2px;
+}
+
+/* Messages */
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background-color: #f9fafb;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.8) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.8) 1px, transparent 1px);
+  background-size: 20px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: #e5e7eb #f9fafb;
+  position: relative;
+}
+
+.messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.messages::-webkit-scrollbar-track {
+  background: #f9fafb;
+  border-radius: 3px;
+}
+
+.messages::-webkit-scrollbar-thumb {
+  background: #e5e7eb;
+  border-radius: 3px;
+}
+
+.messages::-webkit-scrollbar-thumb:hover {
+  background: #d1d5db;
+}
+
+.message {
+  display: flex;
+  align-items: flex-end;
+  max-width: 80%;
+  gap: 8px;
+  animation: fadeIn 0.3s ease;
+  position: relative;
+  transform-origin: bottom;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.message.sent {
+  justify-content: flex-end;
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.message.received {
+  justify-content: flex-start;
+  align-self: flex-start;
+  text-align: left;
+}
+
+.message-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 500;
+  font-size: 12px;
+  user-select: none;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  transition: transform 0.3s ease;
+}
+
+.message-avatar:hover {
+  transform: scale(1.1);
+}
+
+.message-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.message-content {
+  display: flex;
+  max-width: 100%;
+  flex-direction: column;
+  align-items: flex-end;
+  position: relative;
+}
+
+.message-options {
+  position: absolute;
+  top: 4px;
+  right: -30px;
+  z-index: 10;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+  transform: translateX(10px);
+}
+
+.message:hover .message-options {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+}
+
+.options-btn {
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  margin-left:-200px;
+  font-size: 16px;
+  cursor: pointer;
+  user-select: none;
+  color: #666;
+  line-height: 1;
+  padding: 6px 8px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.message.sent:hover .options-btn {
+  background: rgba(255, 255, 255, 0.95);
+  color: #333;
+}
+
+.message.received:hover .options-btn {
+  background: rgba(255, 255, 255, 0.95);
+  color: #333;
+}
+
+.options-btn:hover,
+.options-btn:focus {
+  color: #333;
+  background-color: rgba(0, 0, 0, 0.07);
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  outline: none;
+}
+
+.options-dropdown {
+  display: none;
+  position: absolute;
+  top: 36px;
+  right: 170px;
+ 
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  min-width: 180px;
+  z-index: 1000;
+  overflow: hidden;
+  animation: slideDown 0.2s ease;
+  transform-origin: top right;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.options-dropdown button {
+  width: 100%;
+  background: white;
+  border: none;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: #444;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 0;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #f3f4f6;
+  font-weight: 500;
+}
+
+.options-dropdown button:last-child {
+  border-bottom: none;
+}
+
+.options-dropdown button:hover {
+  background-color: #f0f0f0;
+  color: #111;
+  transform: translateX(4px);
+  font-weight: 600;
+}
+
+.options-dropdown button.delete-btn {
+  color: #d33;
+  font-weight: 600;
+}
+
+.options-dropdown button.delete-btn:hover {
+  background-color: #fee;
+  color: #a00;
+}
+
+.body .dark-theme .options-dropdown{
+  background: #1e1e1e;
+  color:white;
+}
+.message-bubble {
+  padding: 12px 16px;
+  border-radius: 18px;
+  font-size: 14px;
+  line-height: 1.0;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+  max-width: 280px;
+  min-width:100px;
+  width: auto;
+  overflow-wrap: break-word;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  font-weight: 450;
+  letter-spacing: -0.1px;
+}
+
+.message.sent .message-bubble {
+  background-color: #4f46e5;
+  background-image: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: white;
+  border-bottom-right-radius: 4px;
+  text-align: left;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.2);
+}
+
+.message.received .message-bubble {
+  background-color: #e5e7eb;
+  background-image: linear-gradient(to bottom, #ffffff, #f3f4f6);
+  color: #1f2937;
+  border-bottom-left-radius: 4px;
+  text-align: left;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(229, 231, 238, 0.8);
+}
+
+.message-time {
+  font-size: 11px;
+  color: #9ca3af;
+  margin-top: 4px;
+  text-align: right;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+}
+
+.message.received .message-time {
+  color: #6b7280;
+}
+
+/* Message input */
+ /* Message input */
+    .message-input {
+      border-top: 1px solid #e5e7eb;
+      padding: 16px;
+      background-color:white;
+    }
+body.dark-theme .message-input {
+  background-color: #2a2a2a;
+  border-top: 1px solid #444;
+}
+body.dark-theme . {
+   color: #1e1e1e; important!
+}
+
+.input-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: white;
+  border-radius: 28px;
+  padding: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e5e7eb;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.input-container:focus-within {
+  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.15);
+  border-color: #4f46e5;
+  transform: translateY(-1px);
+}
+
+.input-field {
+  flex: 1;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 24px;
+  font-size: 14px;
+  outline: none;
+  background: transparent;
+  color: #1f2937;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+}
+
+.input-field:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+.send-button {
+  padding: 10px;
+  background-color: #4f46e5;
+  background-image: linear-gradient(135deg, #4f46e5, #7c3aed);
+  border: none;
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(79, 70, 229, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.send-button:hover {
+  background-color: #4338ca;
+  transform: scale(1.05);
+  box-shadow: 0 4px 8px rgba(79, 70, 229, 0.4);
+}
+
+.send-button:active {
+  transform: scale(0.95);
+}
+
+.send-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.send-button:hover::before {
+  opacity: 1;
+}
+
+.send-button svg {
+  width: 20px;
+  height: 20px;
+  stroke: white;
+  stroke-width: 2;
+  fill: none;
+  transition: transform 0.2s ease;
+}
+
+.send-button:hover svg {
+  transform: translateX(1px);
+}
+
+/* Attachment button */
+.clip-button {
+  background: #f0f0f0;
+  border: 1.5px solid #ccc;
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 45px;
+  height: 45px;
+  color: #6366f1;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.clip-button:hover {
+  background: #f0f4ff;
+  border-color: #4f46e5;
+  transform: translateY(-2px);
+  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.15);
+}
+
+.clip-button:active {
+  transform: translateY(0);
+}
+
+.clip-button svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  transition: transform 0.2s ease;
+}
+
+.clip-button:hover svg {
+  transform: rotate(90deg);
+}
+
+/* Empty inbox */
+.empty-inbox-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  min-height: 300px;
+  padding: 20px;
+  color: #4b5563;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+}
+
+.empty-inbox-content {
+  text-align: center;
+  padding: 40px 30px;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  max-width: 320px;
+  width: 100%;
+  background: white;
+  color: #1f2937;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  animation: float 6s ease-in-out infinite;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+
+/* Context menu */
+#chatContextMenu {
+  position: absolute;
+  display: none;
+  background: white;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  border-radius: 12px;
+  z-index: 9999;
+  overflow: hidden;
+  min-width: 180px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  animation: slideDown 0.2s ease;
+}
+
+#chatContextMenu button {
+  width: 100%;
+  padding: 12px 16px;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  color: #333;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid #f3f4f6;
+  font-weight: 500;
+}
+
+#chatContextMenu button:last-child {
+  border-bottom: none;
+}
+
+#chatContextMenu button:hover {
+  background-color: #f0f0f0;
+  padding-left: 20px;
+  color: #d33;
+  font-weight: 600;
+}
+
+/* Dark theme */
+body.dark-theme {
+  background-color: #121212;
+  color: #e0e0e0;
+  background-image: linear-gradient(135deg, #1a1a1a 0%, #121212 100%);
+}
+
+body.dark-theme .navbar {
+  background: linear-gradient(to right, #3730a3, #5b21b6);
+  color: white;
+}
+
+body.dark-theme .container {
+  background-color: #1e1e1e;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+body.dark-theme .sidebar {
+  background: linear-gradient(to bottom, #1e1e1e, #1a1a1a);
+  border-color: #333;
+}
+
+body.dark-theme .sidebar::after {
+  background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.05), transparent);
+}
+
+body.dark-theme .sidebar-header {
+  border-color: #444;
+  background: linear-gradient(to right, #2a2a2a, #222);
+}
+
+body.dark-theme .contact-item {
+  border-bottom: 1px solid #333;
+  color: #ccc;
+  border-left-color: transparent;
+}
+
+body.dark-theme .contact-item:hover {
+  background-color: #2d2d2d;
+  border-left-color: #444;
+  box-shadow: inset 4px 0 0 #333;
+}
+
+body.dark-theme .contact-item.active {
+  background-color: #2a2a40;
+  border-left-color: #6d28d9;
+  box-shadow: inset 4px 0 0 #6d28d9;
+}
+
+body.dark-theme .contact-name,
+body.dark-theme .contact-message,
+body.dark-theme .contact-time {
+  color: #e0e0e0;
+}
+
+body.dark-theme .status-dot.online {
+  background-color: #22c55e;
+}
+
+body.dark-theme .status-dot.offline {
+  background-color: #6b7280;
+  border-color: #1c1c1c;
+}
+
+body.dark-theme .chat-area {
+  background: #1e1e1e;
+}
+
+body.dark-theme .chat-header {
+  border-bottom: 1px solid #444;
+  background: linear-gradient(to right, #2a2a2a, #222);
+}
+
+body.dark-theme .chat-name {
+  color: #e0e0e0;
+}
+
+body.dark-theme .messages {
+  background-color: #1e1e1e;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23374151' fill-opacity='0.2'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+body.dark-theme .message.sent .message-bubble {
+  background-color: #6d28d9;
+  background-image: linear-gradient(135deg, #6d28d9, #7c3aed);
+  color: white;
+}
+
+body.dark-theme .message.received .message-bubble {
+  background-color: #2d2d2d;
+  background-image: linear-gradient(to bottom, #2d2d2d, #252525);
+  color: #e0e0e0;
+  border: 1px solid #444;
+}
+
+body.dark-theme .message-time {
+  color: #a0a0a0;
+}
+
+body.dark-theme .message.received .message-time {
+  color: #b0b0b0;
+}
+
+body.dark-theme .input-container {
+  background: #2a2a2a;
+  border-color: #444;
+}
+
+body.dark-theme .input-field {
+  background-color: transparent;
+  color: #e0e0e0;
+  border-color: #444;
+}
+
+body.dark-theme .input-field:focus {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3);
+}
+
+body.dark-theme .send-button {
+  background-color: #6d28d9;
+  background-image: linear-gradient(135deg, #6d28d9, #7c3aed);
+}
+
+body.dark-theme .send-button:hover {
+  background-color: #5b21b6;
+}
+
+body.dark-theme .clip-button {
+  background-color: #2a2a2a;
+  border-color: #444;
+  color: #8b5cf6;
+}
+
+body.dark-theme .clip-button:hover {
+  background: #333;
+  border-color: #8b5cf6;
+}
+
+body.dark-theme .empty-inbox-wrapper {
+  background: linear-gradient(135deg, #1a1a1a 0%, #121212 100%);
+}
+
+body.dark-theme .empty-inbox-content {
+  background: #222;
+  color: #e0e0e0;
+  border-color: #333;
+}
+
+body.dark-theme #chatContextMenu {
+  background: #222;
+  border-color: #444;
+}
+
+body.dark-theme #chatContextMenu button {
+  color: #e0e0e0;
+  border-bottom: 1px solid #333;
+}
+
+body.dark-theme #chatContextMenu button:hover {
+  background-color: #333;
+  color: #f87171;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column;
+    height: auto;
+    margin: 16px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  }
+  
+  .sidebar {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  
+  .chat-area {
+    width: 100%;
+  }
+  
+  .message.sent .message-avatar {
+    display: none;
+  }
+  
+  .message-bubble {
+    max-width: 240px;
+  }
+}
+body.dark-theme h2{
+  color:white;
+}
+body .dark-theme{
+  color: #1e1e1e;
+}
+  </style>
+</head>
+
+<body >
+  <div id="chatContextMenu" style="
+  position: absolute;
+  display: none;
+  background: white;
+  border: 1px solid #ccc;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  border-radius: 6px;
+  z-index: 9999;
+">
+  <button onclick="deleteConversation()" style="
+    padding: 8px 16px;
+    width: 100%;
+    background: none;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+  ">🗑 Delete Conversation</button>
+</div>
+
+<div class="navbarmsg">{% include 'includes/navbar.html' %}</div>
+
+  <div class="container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <h2>Inbox</h2>
+      </div>
+      <div class="contacts-list" id="contactsList">
+        {% for convo in conversations %}
+          <div 
+            class="contact-item"
+            data-partner-id="{{ convo.partner.id }}" 
+            onclick="switchChat(this)"
+          >
+            <div class="contact-avatar-wrapper">
+  <div class="contact-avatar">
+    {% if convo.partner.userprofile.profile_picture %}
+      <img src="{{ convo.partner.userprofile.profile_picture.url }}" alt="{{ convo.partner.username }}" />
+    {% else %}
+      {{ convo.partner.get_full_name|default:convo.partner.username|first }}
+    {% endif %}
+  </div>
+  <span class="status-dot {% if convo.partner.userprofile.is_online %}online{% else %}offline{% endif %}"></span>
+</div>
+
+            <div class="contact-info">
+              <div class="contact-header">
+                <div class="contact-name">{{ convo.partner.get_full_name|default:convo.partner.username }}</div>
+                <div class="contact-time">${c.last_seen_text || ''}</div>
+
+              </div>
+              <div class="contact-message">{{ convo.latest_message.message|truncatechars:30 }}</div>
+            </div>
+          </div>
+        {% empty %}
+          <p style="padding: 16px; color:#888;">No conversations yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Chat Area -->
+    <div class="chat-area">
+      <div class="chat-header">
+        <div class="chat-header-left">
+  <div class="chat-avatar" id="chatAvatar">💬</div>
+  <div style="display: flex; align-items: center; gap: 8px;">
+    <div class="chat-name" id="chatName">Select a conversation to begin</div>
+    <span id="chatStatusDot" class="status-dot offline" title="Offline"></span>
+  </div>
+</div>
+      </div>
+
+      <div class="messages" id="messages">
+        <!-- Messages loaded dynamically here -->
+      </div>
+
+      <div class="message-input">
+        <div class="input-container">
+          <div id="attachmentPreview" style="margin: 8px 0 0 0;"></div>
+
+          <input type="file" id="attachmentInput" style="display:none">
+          <button class="clip-button" onclick="document.getElementById('attachmentInput').click()" title="Attach file">📎</button>
+          <input type="text" class="input-field" id="messageInput" placeholder="Type a message..." autocomplete="off" />
+          <button class="send-button" id="sendButton" aria-label="Send message">
+            <svg viewBox="0 0 24 24">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22,2 15,22 11,13 2,9 22,2" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+      
+  <script>
+
+
+  function checkNewMessages() {
+    fetch('/chat/check-new-messages/', { credentials: 'same-origin' })
+      .then(r => r.json())
+      .then(data => {
+        if (!data || !data.message_id) return;
+
+        // First time (no last ID stored): just store it, don't ring
+        if (!lastMessageId) {
+          lastMessageId = data.message_id;
+          localStorage.setItem('lastMessageId', lastMessageId);
+          return;
+        }
+
+        // If new message arrived
+        if (data.new && data.message_id !== lastMessageId) {
+          lastMessageId = data.message_id;
+          localStorage.setItem('lastMessageId', lastMessageId);
+
+        //  const sound = document.getElementById('notifSound');
+        //  sound.play().catch(err => console.log("🔇 Autoplay prevented:", err));
+        }
+      })
+      .catch(console.error);
+  }
+
+  setInterval(checkNewMessages, 3000);
+
+  function toggleOptionsMenu(button) {
+    const dropdown = button.nextElementSibling;
+
+    // Close all other open dropdowns
+    document.querySelectorAll('.options-dropdown').forEach(el => {
+      if (el !== dropdown) el.style.display = 'none';
+    });
+
+    dropdown.style.display = (dropdown.style.display === 'block') ? 'none' : 'block';
+  }
+
+  function deleteMessage(id) {
+    fetch(`/chat/delete-message/${id}/`, {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': getCookie('csrftoken'),
+        'Content-Type': 'application/json'
+      },
+      credentials: 'same-origin'
+    })
+    .then(res => {
+      if (!res.ok) throw new Error('Failed to delete message');
+      return res.json();
+    })
+    .then(data => {
+      if (data.status === 'deleted') {
+        // Remove message bubble from DOM
+        const msgDiv = document.querySelector(`.message[data-message-id="${id}"]`);
+        if (msgDiv) msgDiv.remove();
+      } else {
+        alert('Failed to delete message');
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      alert('Error deleting message');
+    });
+  }
+
+  function buildAttachmentMarkup(url) {
+    const ext = url.split('.').pop().toLowerCase();
+    if (['jpg','jpeg','png','gif','webp','bmp','svg'].includes(ext)) {
+      return `<img data-role="att-prev" src="${url}"
+                   style="max-width:180px;border-radius:8px;margin-top:4px;">`;
+    }
+    return `<a data-role="att-prev" href="${url}" target="_blank"
+              style="display:inline-block;margin-top:4px;">📎 ${url.split('/').pop()}</a>`;
+  }
+
+  function clearAttachment() {
+    const fileInput = document.getElementById('attachmentInput');
+    const preview = document.getElementById('attachmentPreview');
+    fileInput.value = '';
+    preview.innerHTML = '';
+  }
+
+  const CURRENT_USER_ID = {{ user.id|default:"0" }};
+  let selectedPartnerId = null;
+  let selectedChatName = null;
+  let selectedPartnerAvatar = null;
+  let currentUserAvatar = null;
+  let isLoadingMessages = false;
+
+  // === Changed to use seen signatures ===
+  let lastMessageSigs = new Set();
+
+  function switchChat(elem) {
+    if (isLoadingMessages) return;
+
+    document.querySelectorAll('.contact-item').forEach(i => i.classList.remove('active'));
+    elem.classList.add('active');
+
+    document.getElementById('attachmentInput').value = '';
+    const newPartnerId = elem.getAttribute('data-partner-id');
+    selectedChatName = elem.querySelector('.contact-name').textContent;
+
+    const avatarElem = elem.querySelector('.contact-avatar');
+    const avatarImg = avatarElem.querySelector('img');
+    selectedPartnerAvatar = avatarImg ? avatarImg.src : null;
+
+    const chatAvatarElem = document.getElementById('chatAvatar');
+    document.getElementById('chatName').textContent = selectedChatName;
+    chatAvatarElem.innerHTML = selectedPartnerAvatar
+      ? `<img src="${selectedPartnerAvatar}" alt="${selectedChatName}" />`
+      : selectedChatName.charAt(0);
+
+    if (newPartnerId !== selectedPartnerId) {
+      selectedPartnerId = newPartnerId;
+      document.getElementById('messages').innerHTML = '<div style="text-align: center; padding: 20px; color: #6b7280;">Loading messages...</div>';
+      loadMessages(selectedPartnerId);
+    }
+
+    fetch(`/chat/mark-seen/${selectedPartnerId}/`)
+      .then(() => {
+        const activeRow = document.querySelector(`.contact-item[data-partner-id="${selectedPartnerId}"]`);
+        if (activeRow) {
+          const badge = activeRow.querySelector('.unread-badge');
+          if (badge) badge.remove();
+        }
+      });
+  }
+
+  function loadMessages(partnerId) {
+    if (isLoadingMessages) return;
+    isLoadingMessages = true;
+
+    fetch(`/chat/get-messages/${partnerId}/`, { credentials: 'same-origin' })
+      .then(r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+        return r.json();
+      })
+      .then(data => {
+        if (partnerId !== selectedPartnerId) {
+          isLoadingMessages = false;
+          return;
+        }
+
+        if (!Array.isArray(data)) {
+          isLoadingMessages = false;
+          return;
+        }
+
+        // Compare message id and seen status as signature
+        const incomingSigs = new Set(
+          data.map(m => `${m.id}:${m.seen ? 1 : 0}`)
+        );
+
+        if (
+          incomingSigs.size === lastMessageSigs.size &&
+          [...incomingSigs].every(sig => lastMessageSigs.has(sig))
+        ) {
+          isLoadingMessages = false;
+          return;
+        }
+
+        lastMessageSigs = incomingSigs;
+
+        const container = document.getElementById('messages');
+        const nearBottom = (container.scrollHeight - container.scrollTop - container.clientHeight) < 100;
+        container.innerHTML = '';
+
+        data.forEach(msg => {
+          const isSent = (msg.sender == CURRENT_USER_ID);
+          const markup = msg.attachment ? buildAttachmentMarkup(msg.attachment) : '';
+          const div = document.createElement('div');
+          div.className = `message ${isSent ? 'sent' : 'received'}`;
+          div.dataset.messageId = msg.id;
+
+          const avatarHtml = isSent
+            ? (msg.sender_avatar ? `<img src="${msg.sender_avatar}" alt="You" />` : 'Y')
+            : (msg.sender_avatar ? `<img src="${msg.sender_avatar}" alt="${msg.sender_name}" />`
+                                 : msg.sender_name.charAt(0));
+
+          const optionsMenuHtml = isSent ? 
+            `<div class="message-options">
+              <button class="options-btn" onclick="event.stopPropagation(); toggleOptionsMenu(this)">⋮</button>
+              <div class="options-dropdown">
+                <button class="delete-btn" onclick="deleteMessage(${msg.id})">🗑 Delete for me</button>
+              </div>
+            </div>` : '';
+
+          div.innerHTML = `
+            <div class="message-avatar">${avatarHtml}</div>
+            <div class="message-content">
+              ${optionsMenuHtml} <!-- moved outside the bubble -->
+              <div class="message-bubble">
+                ${msg.message || ''}${markup}
+              </div>
+              <div class="message-meta">
+                ${msg.timestamp}${isSent && msg.seen ? ' <span class="seen-check">✓✓</span>' : ''}
+              </div>
+            </div>`;
+
+          container.appendChild(div);
+        });
+
+        if (nearBottom) {
+          container.scrollTop = container.scrollHeight;
+        }
+
+        isLoadingMessages = false;
+      })
+      .catch(err => {
+        console.error('Error loading messages:', err);
+        isLoadingMessages = false;
+      });
+  }
+
+  function sendMessage() {
+    if (!selectedPartnerId) return;
+
+    const text = document.getElementById('messageInput').value.trim();
+    const file = document.getElementById('attachmentInput').files[0];
+    if (!text && !file) return;
+
+    const form = new FormData();
+    form.append('receiver', selectedPartnerId);
+    if (text) form.append('message', text);
+    if (file) form.append('attachment', file);
+
+    const tempId  = 'tmp-' + Date.now();
+    const preview = file ? buildAttachmentMarkup(URL.createObjectURL(file)) : '';
+    // optimistic bubble
+    prependBubble(tempId, text, preview);
+
+    document.getElementById('messageInput').value = '';
+    document.getElementById('attachmentInput').value = '';
+    document.getElementById('attachmentPreview').innerHTML = '';
+
+    fetch('/chat/send-message/', {
+      method : 'POST',
+      body   : form,
+      headers: { 'X-CSRFToken': getCookie('csrftoken') }
+    })
+    .then(r => r.json())
+    .then(d => {
+      if (d.status === 'sent') swapTempBubble(tempId, d);
+    })
+    .catch(err => console.error('send error', err));
+  }
+
+  function prependBubble(tempId, text, previewHtml) {
+    const container = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'message sent';
+    div.dataset.messageId = tempId;
+    div.innerHTML = `
+      <div class="message-avatar">${currentUserAvatar ? `<img src="${currentUserAvatar}">` : 'Y'}</div>
+      <div class="message-content">
+        <div class="message-bubble">${text}${previewHtml}</div>
+        <div class="message-meta">${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})} <span class="seen-check">✓</span></div>
+      </div>`;
+    container.appendChild(div);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function swapTempBubble(tempId, d) {
+    const node = document.querySelector(`.message.sent[data-message-id="${tempId}"]`);
+    if (!node) return;
+    node.dataset.messageId = d.message_id;
+    if (d.attachment_url) {
+      node.querySelector('[data-role="att-prev"]')?.remove();
+      node.querySelector('.message-bubble')
+          .insertAdjacentHTML('beforeend', buildAttachmentMarkup(d.attachment_url));
+    }
+    node.querySelector('.message-meta').innerHTML =
+      `${d.timestamp} <span class="seen-check">✓</span>`;
+  }
+
+  function getCookie(name) {
+    const cookie = document.cookie.split(';').map(c => c.trim())
+      .find(c => c.startsWith(name + '='));
+    return cookie ? decodeURIComponent(cookie.split('=')[1]) : null;
+  }
+
+  function escapeHtml(text) {
+    const map = { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#039;' };
+    return text.replace(/[&<>"']/g, m => map[m]);
+  }
+
+  /* ---------- Online‑status helper ---------- */
+  function applyStatusDot(node, isOnline) {
+    if (!node) return;
+    node.classList.toggle('online',  isOnline);
+    node.classList.toggle('offline', !isOnline);
+  }
+
+  function startAutoRefresh() {
+    setInterval(() => {
+      if (selectedPartnerId && !isLoadingMessages) {
+        loadMessages(selectedPartnerId);
+      }
+      refreshInbox();
+    }, 1000); // every 1 second
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // Always show welcome message initially
+    document.getElementById('messages').innerHTML = `
+      <div class="empty-inbox-wrapper">
+        <div class="empty-inbox-content">
+          <div style="font-size: 48px; line-height: 1; margin-bottom: 20px;">📬</div>
+          <strong style="font-size: 22px; display: block; margin-bottom: 12px;">Welcome to your inbox</strong>
+          <p style="font-size: 16px; margin: 0;">
+            Select a conversation on the left to start chatting.
+          </p>
+        </div>
+      </div>`;
+
+    document.getElementById('sendButton').onclick = sendMessage;
+    document.getElementById('messageInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    startAutoRefresh();
+  });
+
+  document.getElementById('attachmentInput').addEventListener('change', function () {
+    const file = this.files[0];
+    const preview = document.getElementById('attachmentPreview');
+    preview.innerHTML = '';
+
+    if (!file) return;
+
+    const ext = file.name.split('.').pop().toLowerCase();
+    const isImage = ['jpg','jpeg','png','gif','webp','bmp','svg'].includes(ext);
+
+    if (isImage) {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        preview.innerHTML = `
+          <div style="position:relative; margin-top:4px; display:inline-block;">
+            <img src="${e.target.result}" style="max-height:80px; border-radius:6px; display:block;" />
+            <span onclick="clearAttachment()" 
+                  style="
+                    position:absolute;
+                    top:2px;
+                    right:6px;
+                    cursor:pointer;
+                    background:rgba(0,0,0,0.5);
+                    color:white;
+                    font-weight:bold;
+                    border-radius:50%;
+                    width:20px;
+                    height:20px;
+                    line-height:20px;
+                    text-align:center;
+                    font-size:16px;
+                    user-select:none;
+                  ">×</span>
+          </div>`;
+      };
+      reader.readAsDataURL(file);
+    } else {
+      preview.innerHTML = `
+        <div style="position:relative; margin-top:4px; display:inline-block; padding:6px 30px 6px 10px; border-radius:6px; background:#f0f0f0; max-width:300px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+          <span>📎 ${file.name}</span>
+          <span onclick="clearAttachment()" 
+                style="
+                  position:absolute;
+                  top:2px;
+                  right:6px;
+                  cursor:pointer;
+                  background:rgba(0,0,0,0.5);
+                  color:white;
+                  font-weight:bold;
+                  border-radius:50%;
+                  width:20px;
+                  height:20px;
+                  line-height:20px;
+                  text-align:center;
+                  font-size:16px;
+                  user-select:none;
+                ">×</span>
+        </div>`;
+    }
+  });
+
+  function timeSince(date) {
+    const seconds = Math.floor((new Date() - date) / 1000);
+    const interval = Math.floor(seconds / 60);
+    if (interval < 1) return "Just now";
+    if (interval < 60) return interval + " min";
+    const hours = Math.floor(interval / 60);
+    if (hours < 24) return hours + " hr";
+    return Math.floor(hours / 24) + " day";
+  }
+
+  function refreshInbox() {
+    fetch('/chat/get-inbox-updates/', { credentials: 'same-origin' })
+      .then(r => {
+        if (!r.ok) throw new Error('Failed inbox refresh');
+        return r.json();
+      })
+      .then(data => {
+        const list = document.getElementById('contactsList');
+        const current = selectedPartnerId; // keep active highlighted
+        list.innerHTML = '';
+
+        data.conversations.forEach(c => {
+          const row = document.createElement('div');
+          row.className = 'contact-item' + (c.partner_id == current ? ' active' : '');
+          row.dataset.partnerId = c.partner_id;
+          row.onclick = () => switchChat(row);
+
+          const avatarWrapper = document.createElement('div');
+          avatarWrapper.className = 'contact-avatar-wrapper';
+
+          const avatar = document.createElement('div');
+          avatar.className = 'contact-avatar';
+          avatar.innerHTML = c.avatar ? `<img src="${c.avatar}" alt="${c.name}">` : c.name.charAt(0);
+
+          const statusDot = document.createElement('span');
+          statusDot.className = 'status-dot ' + (c.is_online ? 'online' : 'offline');
+
+          avatarWrapper.appendChild(avatar);
+          avatarWrapper.appendChild(statusDot);
+
+          row.appendChild(avatarWrapper);
+
+          const info = document.createElement('div');
+          info.className = 'contact-info';
+
+          if (c.unread_count > 0) {
+            const badge = document.createElement('div');
+            badge.className = 'unread-badge';
+            badge.textContent = c.unread_count > 9 ? '9+' : c.unread_count;
+            row.appendChild(badge);
+          }
+
+          info.innerHTML = `
+            <div class="contact-header">
+              <div class="contact-name">${c.name}</div>
+              <div class="contact-time">${c.last_seen_text || ''}</div>
+            </div>
+            <div class="contact-message">${escapeHtml(c.latest_message)}</div>
+          `;
+          row.appendChild(info);
+
+          list.appendChild(row);
+        });
+      })
+      .catch(err => console.error('Inbox refresh error:', err));
+  }
+
+
+
+
+
+  let contextMenuTarget = null;
+
+document.addEventListener('contextmenu', function(e) {
+  const contactItem = e.target.closest('.contact-item');
+  if (contactItem) {
+    e.preventDefault();
+    contextMenuTarget = contactItem;
+
+    const menu = document.getElementById('chatContextMenu');
+    menu.style.top = `${e.pageY}px`;
+    menu.style.left = `${e.pageX}px`;
+    menu.style.display = 'block';
+  } else {
+    hideContextMenu();
+  }
+});
+
+document.addEventListener('click', function() {
+  hideContextMenu();
+   contextMenuTarget = null; 
+});
+
+function hideContextMenu() {
+  document.getElementById('chatContextMenu').style.display = 'none';
+
+}
+function deleteConversation() {
+  if (!contextMenuTarget) return;
+
+  const partnerId = contextMenuTarget.dataset.partnerId || contextMenuTarget.getAttribute('data-partner-id');
+  if (!partnerId) return;
+
+  // Save the element reference locally before fetch, since contextMenuTarget may reset
+  const targetElement = contextMenuTarget;
+
+  fetch(`/chat/delete-conversation/${partnerId}/`, {
+    method: 'POST',
+    headers: {
+      'X-CSRFToken': getCookie('csrftoken'),
+      // 'Content-Type': 'application/json', // REMOVE this header since no JSON body sent
+    },
+    credentials: 'same-origin',
+  })
+  .then(async r => {
+    if (!r.ok) {
+      const errorText = await r.text();
+      throw new Error(errorText || "Failed to delete conversation");
+    }
+    try {
+      return await r.json();
+    } catch {
+      throw new Error("Invalid JSON response");
+    }
+  })
+  .then(data => {
+  if (data.status === 'deleted') {
+    if (targetElement) {
+      targetElement.remove(); // Remove from inbox UI immediately
+    }
+
+    if (selectedPartnerId == partnerId) {
+      // Clear selection and show deleted message
+      selectedPartnerId = null;
+      document.getElementById('messages').innerHTML = `<div style="padding: 20px;">Conversation deleted</div>`;
+      // Remove active class from any selected contact item
+      document.querySelectorAll('.contact-item.active').forEach(el => el.classList.remove('active'));
+    }
+
+    // Refresh inbox list to sync with backend
+    refreshInbox();
+  } else {
+    throw new Error("Unexpected response");
+  }
+})
+.catch(err => {
+  console.error("Delete error:", err);
+  alert("Failed to delete conversation.");
+})
+.finally(() => {
+  hideContextMenu();
+});
+
+}
+
+
+  document.addEventListener('click', function () {
+    document.querySelectorAll('.options-dropdown').forEach(el => el.style.display = 'none');
+  });
+</script>
+
+{% include 'includes/footer.html' %}
+
+</body>
+</html>

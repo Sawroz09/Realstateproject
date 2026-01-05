@@ -1,0 +1,269 @@
+{% load static %}
+{% static 'images/pp.svg' as default_pic %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sajilo Karobar</title>
+
+  {% include 'includes/alert.html' %}
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <style>
+    body {
+      padding-top: 60px;
+      font-family: Arial, sans-serif;
+    }
+    #map {
+      height: 1000px;
+      width: 100%;
+      margin-top: 20px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 60px;
+      background-color: rgb(255,255,255);
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10000;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    footer {
+      background-color: #222;
+      color: #eee;
+      text-align: center;
+      padding: 20px 10px;
+      font-size: 14px;
+      border-top: 1px solid #444;
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.3);
+      z-index: 9999;
+    }
+    #property-detail-container {
+      display: none;
+      padding: 20px;
+      max-width: 900px;
+      margin: 20px auto;
+      background: #f9f9f9;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    #back-to-map-btn {
+      background: #007bff;
+      border: none;
+      color: white;
+      padding: 8px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+    #back-to-map-btn:hover {
+      background: #0056b3;
+    }
+    body.dark-theme {
+      background-color: #121212;
+      color: #e0e0e0;
+    }
+    body.dark-theme nav,
+    body.dark-theme .dropdown,
+    body.dark-theme .hamburger-dropdown {
+      background-color: #1c1c1c !important;
+      color: #eee !important;
+    }
+    body.dark-theme a {
+      color: #8ad;
+    }
+    body.dark-theme input,
+    body.dark-theme textarea {
+      background-color: #2a2a2a;
+      color: #eee;
+      border: 1px solid #444;
+    }
+    body.dark-theme .alert {
+      background-color: #222;
+      color: #ddd;
+      border-color: #444;
+    }
+    body.dark-theme #property-detail-container {
+      background: #2a2a2a;
+      color: #e0e0e0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  {% include 'includes/navbar.html' %}
+
+
+
+
+
+  <!-- Main Content -->
+  <div id="main-content">
+    <div id="map-container">
+      {% include 'includes/map.html' %}
+    </div>
+    <div id="property-detail-container"></div>
+  </div>
+
+  <!-- Footer -->
+  <footer id="page-footer" style="display: none;">
+    {% include 'includes/footer.html' %}
+  </footer>
+
+  {% comment %} {% if messages %}
+    <ul class="messages" id="message-container">
+      {% for message in messages %}
+        <li class="{{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %} {% endcomment %}
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+
+    
+let lastMessageId = localStorage.getItem('lastMessageId');
+
+function checkNewMessages() {
+  fetch('/chat/check-new-messages/', { credentials: 'same-origin' })
+    .then(r => r.json())
+    .then(data => {
+      if (!data || !data.message_id) return;
+
+      // First time (no last ID stored): just store it, don't ring
+      if (!lastMessageId) {
+        lastMessageId = data.message_id;
+        localStorage.setItem('lastMessageId', lastMessageId);
+        return;
+      }
+
+      // If new message arrived
+      if (data.new && data.message_id !== lastMessageId) {
+        lastMessageId = data.message_id;
+        localStorage.setItem('lastMessageId', lastMessageId);
+
+        const sound = document.getElementById('notifSound');
+        sound.play().catch(err => console.log("🔇 Autoplay prevented:", err));
+      }
+    })
+    .catch(console.error);
+}
+
+setInterval(checkNewMessages, 3000);
+
+    // ✅ Auto-hide message after 2s with fade
+
+    function setupProfileToggle(container) {
+      if (!container) return;
+      const toggleBtn = container.querySelector("#editToggleBtn");
+      const editForm = container.querySelector("#editFormWrapper");
+      const closeBtn = container.querySelector("#editCloseBtn");
+      if (!toggleBtn || !editForm) return;
+
+      toggleBtn.addEventListener("click", () => {
+        const isShown = editForm.classList.toggle("show");
+        toggleBtn.setAttribute("aria-expanded", isShown ? "true" : "false");
+        editForm.setAttribute("aria-hidden", !isShown);
+      });
+
+      if (closeBtn) {
+        closeBtn.addEventListener("click", () => {
+          editForm.classList.remove("show");
+        });
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          editForm.classList.remove("show");
+        }
+      });
+    }
+
+    function loadProfile() {
+      const container = document.getElementById('property-detail-container');
+      container.style.display = 'none';
+      fetch('/profile/?ajax=1')
+        .then(res => res.text())
+        .then(html => {
+          container.innerHTML = html;
+          document.getElementById('map-container').style.display = 'none';
+          container.style.display = 'block';
+          document.getElementById('page-footer').style.display = 'block';
+          setupProfileToggle(container);
+        })
+        .catch(err => {
+          console.error('Failed to load profile:', err);
+          alert('Failed to load profile.');
+        });
+
+
+        
+    }
+
+    function viewPropertyDetail(id) {
+      const container = document.getElementById('property-detail-container');
+      fetch(`/property/${id}/?ajax=1`)
+        .then(res => res.text())
+        .then(html => {
+          container.innerHTML = html;
+          document.getElementById('map-container').style.display = 'none';
+          container.style.display = 'block';
+          document.getElementById('page-footer').style.display = 'block';
+
+          const backBtn = container.querySelector('#back-to-map-btn');
+          if (backBtn) {
+            backBtn.onclick = () => {
+              container.style.display = 'none';
+              document.getElementById('map-container').style.display = 'block';
+              document.getElementById('page-footer').style.display = 'none';
+            };
+          }
+
+          setupProfileToggle(container);
+        })
+        .catch(() => alert('Failed to load property details.'));
+    }
+
+    document.addEventListener('click', function(event) {
+      if (event.target.matches('.view-detail-btn')) {
+        const id = event.target.getAttribute('data-id');
+        if (id) {
+          viewPropertyDetail(id);
+        }
+      }
+    });
+
+    // Load profile if ?show_ajax=1 is in URL
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('show_ajax') === '1') {
+        loadProfile();
+      }
+    });
+    document.addEventListener('click', function(event) {
+  if (event.target.matches('.view-profile-btn')) {
+    loadProfile();
+  }
+});
+  </script>
+
+</body>
+</html>

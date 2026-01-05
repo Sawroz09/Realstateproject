@@ -1,0 +1,702 @@
+<!-- accounts/templates/pages/listing.html -->
+{% extends "admin/base.html" %}
+{% block css %}
+<style>
+    .listing-container { 
+        margin-top:130px;
+        padding: 20px; 
+        width: 100%;
+    }
+    .listing-table-container { 
+        background: white; 
+        border-radius: 8px; 
+        box-shadow: 0 4px 12px var(--shadow); 
+        overflow: hidden;
+        min-width: 1200px;
+        overflow-x: auto;
+    }
+    .table-header { 
+        background: #f8f9fa; 
+        padding: 15px 20px; 
+        border-bottom: 1px solid #dee2e6; 
+        font-weight: 600;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .header-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+    .search-container {
+        flex-grow: 1;
+        max-width: 300px;
+        margin-left: auto;
+    }
+    .search-input {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+        outline: none;
+    }
+    .search-input:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+    }
+    .listing-table { 
+        width: 100%; 
+        border-collapse: collapse;
+        min-width: 1200px;
+        table-layout: fixed;
+    }
+    .listing-table th, 
+    .listing-table td { 
+        padding: 8px 10px; 
+        text-align: left; 
+        border-bottom: 1px solid #eee;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .listing-table th { 
+        background: #f8f9fa; 
+        font-weight: 600; 
+        color: #333; 
+        font-size: 13px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+    .listing-table tr:hover { 
+        background: #f8f9fa; 
+    }
+    /* Column widths */
+    .listing-table th:nth-child(1), .listing-table td:nth-child(1) { width: 50px; }
+    .listing-table th:nth-child(2), .listing-table td:nth-child(2) { width: 100px; }
+    .listing-table th:nth-child(3), .listing-table td:nth-child(3) { width: 150px; }
+    .listing-table th:nth-child(4), .listing-table td:nth-child(4) { width: 100px; }
+    .listing-table th:nth-child(5), .listing-table td:nth-child(5) { width: 80px; }
+    .listing-table th:nth-child(6), .listing-table td:nth-child(6) { width: 90px; }
+    .listing-table th:nth-child(7), .listing-table td:nth-child(7) { width: 200px; }
+    .listing-table th:nth-child(8), .listing-table td:nth-child(8) { width: 150px; }
+    .listing-table th:nth-child(9), .listing-table td:nth-child(9) { width: 90px; }
+    .listing-table th:nth-child(10), .listing-table td:nth-child(10) { width: 90px; }
+    .listing-table th:nth-child(11), .listing-table td:nth-child(11) { width: 70px; }
+    .listing-table th:nth-child(12), .listing-table td:nth-child(12) { width: 80px; }
+    .listing-table th:nth-child(13), .listing-table td:nth-child(13) { width: 100px; }
+    .listing-table th:nth-child(14), .listing-table td:nth-child(14) { width: 70px; }
+    .listing-table th:nth-child(15), .listing-table td:nth-child(15) { width: 70px; }
+    .listing-table th:nth-child(16), .listing-table td:nth-child(16) { width: 150px; }
+    .listing-table th:nth-child(17), .listing-table td:nth-child(17) { width: 180px; }
+    .listing-table th:nth-child(18), .listing-table td:nth-child(18) { width: 180px; }
+    .listing-table th:nth-child(19), .listing-table td:nth-child(19) { width: 150px; }
+    .listing-table th:nth-child(20), .listing-table td:nth-child(20) { width: 120px; }
+
+    .action-buttons { 
+        display: flex; 
+        gap: 5px; 
+        justify-content: center;
+        
+
+    }
+    .btn { 
+        padding: 6px 12px; 
+        border: none; 
+        border-radius: 4px; 
+        cursor: pointer; 
+        font-size: 12px; 
+        text-decoration: none; 
+        display: inline-flex; 
+        align-items: center; 
+        gap: 4px; 
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+    .btn-edit { 
+        background: #28a745; 
+        color: white; 
+    }
+    .btn-edit:hover { 
+        background: #218838; 
+    }
+    .btn-delete {
+        background: #dc3545;
+        color: white;
+    }
+    .btn-delete:hover {
+        background: #c82333;
+    }
+
+    /* Scrollbar styling */
+    .listing-table-container::-webkit-scrollbar {
+        height: 12px;
+    }
+    .listing-table-container::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 6px;
+    }
+    .listing-table-container::-webkit-scrollbar-thumb {
+        background: #c1c1c1;
+        border-radius: 6px;
+    }
+    .listing-table-container::-webkit-scrollbar-thumb:hover {
+        background: #a8a8a8;
+    }
+
+    /* Modal styles */
+    .modal { 
+        display: none; 
+        position: fixed; 
+        z-index: 1000; 
+        left: 0; top: 0;
+        width: 100%; height: 100%;
+        background-color: rgba(0,0,0,0.5);
+    }
+    .modal-content { 
+        background-color: #fefefe; 
+        margin: 5% auto; 
+        padding: 20px; 
+        border-radius: 8px; 
+        width: 90%; 
+        max-width: 600px; 
+        position: relative; 
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+    .modal-header { 
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center; 
+        margin-bottom: 20px; 
+        padding-bottom: 10px; 
+        border-bottom: 1px solid #eee; 
+    }
+    .close { 
+        color: #aaa; 
+        font-size: 28px; 
+        font-weight: bold; 
+        cursor: pointer; 
+    }
+    .close:hover { 
+        color: black; 
+    }
+    .form-group { 
+        margin-bottom: 15px; 
+    }
+    .form-group label { 
+        display: block; 
+        margin-bottom: 5px; 
+        font-weight: 500; 
+        color: #333; 
+    }
+    .form-control { 
+        width: 100%; 
+        padding: 8px 12px; 
+        border: 1px solid #ddd; 
+        border-radius: 4px; 
+        font-size: 14px; 
+        box-sizing: border-box;
+    }
+    .form-control:focus { 
+        outline: none; 
+        border-color: var(--primary-color); 
+        box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25); 
+    }
+    .form-actions { 
+        display: flex; 
+        gap: 10px; 
+        justify-content: flex-end; 
+        margin-top: 20px; 
+        padding-top: 20px; 
+        border-top: 1px solid #eee; 
+    }
+    .btn-primary { 
+        background: var(--primary-color); 
+        color: white; 
+        padding: 10px 20px; 
+    }
+    .btn-primary:hover { 
+        background: var(--primary-dark); 
+    }
+    .btn-secondary { 
+        background: #6c757d; 
+        color: white; 
+        padding: 10px 20px; 
+    }
+    .btn-secondary:hover { 
+        background: #5a6268; 
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .table-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .search-container {
+            max-width: 100%;
+        }
+        .listing-table {
+            font-size: 11px;
+        }
+        .listing-table th, .listing-table td {
+            padding: 6px 8px;
+        }
+        .btn {
+            padding: 4px 8px;
+            font-size: 11px;
+        }
+    }
+
+    /* Scroll hint */
+    .scroll-hint {
+        text-align: center;
+        font-size: 12px;
+        color: #666;
+        margin-top: 10px;
+        font-style: italic;
+    }
+
+    /* Dark Theme */
+    .dark-theme .listing-container {
+        background-color: #0f172a;
+        color: #e2e8f0;
+    }
+    .dark-theme .listing-table-container {
+        background-color: #1e293b;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    }
+    .dark-theme .table-header,
+    .dark-theme .listing-table th {
+        background-color: #334155;
+        color: #f1f5f9;
+        border-bottom: 1px solid #475569;
+    }
+    .dark-theme .listing-table td {
+        color: #cbd5e1;
+        border-bottom: 1px solid #475569;
+    }
+    .dark-theme .listing-table tr:hover {
+        background-color: #2d3c50;
+    }
+    .dark-theme .btn {
+        color: white;
+    }
+    .dark-theme .search-input {
+        background-color: #1e293b;
+        border-color: #475569;
+        color: #e2e8f0;
+    }
+    .dark-theme .search-input:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+    .dark-theme .modal-content {
+        background-color: #1e293b;
+        color: #e2e8f0;
+        border: 1px solid #334155;
+    }
+    .dark-theme .form-group label {
+        color: #cbd5e1;
+    }
+    .dark-theme .form-control {
+        background-color: #0f172a;
+        border: 1px solid #475569;
+        color: #e2e8f0;
+    }
+    .dark-theme .form-control:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+    .dark-theme .btn-primary {
+        background: #3b82f6;
+    }
+    .dark-theme .btn-primary:hover {
+        background: #2563eb;
+    }
+    .dark-theme .btn-secondary {
+        background: #6b7280;
+    }
+    .dark-theme .btn-secondary:hover {
+        background: #4b5563;
+    }
+    .dark-theme .scroll-hint {
+        color: #94a3b8;
+    }
+    .dark-theme .listing-table-container::-webkit-scrollbar-track {
+        background: #1e293b;
+    }
+    .dark-theme .listing-table-container::-webkit-scrollbar-thumb {
+        background: #4b5563;
+    }
+    .dark-theme .listing-table-container::-webkit-scrollbar-thumb:hover {
+        background: #6b7280;
+    }
+
+    /* Pagination */
+    .pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 20px 0;
+    }
+    .pagination a,
+    .pagination span {
+        min-width: 40px;
+        text-align: center;
+        padding: 8px 14px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 9999px;
+        border: 1px solid #ddd;
+        color: #333;
+        background-color: #f8f9fa;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+    .pagination a:hover {
+        background-color: #e2e6ea;
+        color: #000;
+    }
+    .pagination .current {
+        background-color: var(--primary-color, #3b82f6);
+        color: #fff;
+        border-color: var(--primary-color, #3b82f6);
+        font-weight: 600;
+    }
+    .pagination .disabled {
+        color: #aaa;
+        background-color: #f0f0f0;
+        cursor: not-allowed;
+    }
+    .dark-theme .pagination a,
+    .dark-theme .pagination span {
+        background-color: #334155;
+        color: #e2e8f0;
+        border-color: #475569;
+    }
+    .dark-theme .pagination .current {
+        background-color: #3b82f6;
+        color: white;
+        border-color: #3b82f6;
+    }
+    .dark-theme .pagination a:hover {
+        background-color: #475569;
+        color: #fff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="listing-container">
+    <div class="listing-table-container">
+        <!-- Table Header with Search Bar -->
+        <div class="table-header">
+            <div class="header-title">
+                <i class="fas fa-list"></i> All Listings ({{ listings|length }})
+            </div>
+            <div class="search-container">
+                <input type="text" id="searchListings" class="search-input" placeholder="Search listings..." autocomplete="off">
+            </div>
+        </div>
+
+        <table class="listing-table" id="listingsTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Thumbnail</th>
+                    <th>Title</th>
+                    <th>User</th>
+                    <th>Purpose</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Address</th>
+                    <th>Lat</th>
+                    <th>Long</th>
+                    <th>Size</th>
+                    <th>Unit</th>
+                    <th>Price</th>
+                    <th>Active</th>
+                    <th>Sold</th>
+                    <th>Posted At</th>
+                    <th>Transaction UUID</th>
+                    <th >Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for listing in page_obj %}
+                <tr data-listing-id="{{ listing.id }}">
+                    <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+                    <td>
+                        {% if listing.thumbnail_image %}
+                            <img src="{{ listing.thumbnail_image.url }}" alt="Thumbnail" width="80" height="60">
+                        {% else %}
+                            No Image
+                        {% endif %}
+                    </td>
+                    <td title="{{ listing.title }}">{{ listing.title }}</td>
+                    <td>{{ listing.user.username }}</td>
+                    <td>{{ listing.purpose }}</td>
+                    <td>{{ listing.category }}</td>
+                    <td title="{{ listing.description }}">{{ listing.description }}</td>
+                    <td title="{{ listing.address }}">{{ listing.address }}</td>
+                    <td>{{ listing.latitude }}</td>
+                    <td>{{ listing.longitude }}</td>
+                    <td>{{ listing.size }}</td>
+                    <td>{{ listing.size_unit }}</td>
+                    <td>{{ listing.price }}</td>
+                    <td>{{ listing.active_status|yesno:"Yes,No" }}</td>
+                    <td>{{ listing.sold_status|yesno:"Yes,No" }}</td>
+                    <td>{{ listing.posted_at|date:"Y-m-d H:i" }}</td>
+                    <td title="{{ listing.transaction_uuid }}">{{ listing.transaction_uuid }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-edit" onclick="editListing('{{ listing.id }}')">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="btn btn-delete" onclick="deleteListing('{{ listing.id }}')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="scroll-hint">← Scroll horizontally to view all columns →</div>
+
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1">&laquo;</a>
+                <a href="?page={{ page_obj.previous_page_number }}">Prev</a>
+            {% else %}
+                <span class="disabled">&laquo;</span>
+                <span class="disabled">Prev</span>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                    <span class="current">{{ num }}</span>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <a href="?page={{ num }}">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">Next</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}">&raquo;</a>
+            {% else %}
+                <span class="disabled">Next</span>
+                <span class="disabled">&raquo;</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Listing</h3>
+            <span class="close" onclick="closeModal()">&times;</span>
+        </div>
+        <form id="editForm">
+            <input type="hidden" id="editListingId">
+            <div class="form-group">
+                <label for="editPurpose">Purpose</label>
+                <input type="text" id="editPurpose" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="editCategory">Category</label>
+                <input type="text" id="editCategory" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="editTitle">Title</label>
+                <input type="text" id="editTitle" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="editDescription">Description</label>
+                <textarea id="editDescription" class="form-control"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="editAddress">Address</label>
+                <input type="text" id="editAddress" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="editLatitude">Latitude</label>
+                <input type="number" step="any" id="editLatitude" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="editLongitude">Longitude</label>
+                <input type="number" step="any" id="editLongitude" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="editSize">Size</label>
+                <input type="number" step="any" id="editSize" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="editSizeUnit">Size Unit</label>
+                <input type="text" id="editSizeUnit" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="editPrice">Price</label>
+                <input type="number" step="any" id="editPrice" class="form-control">
+            </div>
+            <div class="form-group">
+                <label for="editActiveStatus">Active</label>
+                <input type="checkbox" id="editActiveStatus">
+            </div>
+            <div class="form-group">
+                <label for="editSoldStatus">Sold</label>
+                <input type="checkbox" id="editSoldStatus">
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script>
+    let currentListingId = null;
+
+    // Search Functionality
+    document.getElementById('searchListings').addEventListener('keyup', function() {
+        const searchValue = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#listingsTable tbody tr');
+
+        rows.forEach(row => {
+            const title = row.cells[2].textContent.toLowerCase();
+            const user = row.cells[3].textContent.toLowerCase();
+            const category = row.cells[5].textContent.toLowerCase();
+            const purpose = row.cells[4].textContent.toLowerCase();
+            const address = row.cells[7].textContent.toLowerCase();
+
+            if (
+                title.includes(searchValue) ||
+                user.includes(searchValue) ||
+                category.includes(searchValue) ||
+                purpose.includes(searchValue) ||
+                address.includes(searchValue)
+            ) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+
+    // Edit Listing
+    function editListing(listingId) {
+        currentListingId = listingId;
+        const row = document.querySelector(`tr[data-listing-id="${listingId}"]`);
+        document.getElementById('editListingId').value = listingId;
+        document.getElementById('editPurpose').value = row.cells[4].textContent.trim();
+        document.getElementById('editCategory').value = row.cells[5].textContent.trim();
+        document.getElementById('editTitle').value = row.cells[2].textContent.trim();
+        document.getElementById('editDescription').value = row.cells[6].textContent.trim();
+        document.getElementById('editAddress').value = row.cells[7].textContent.trim();
+        document.getElementById('editLatitude').value = row.cells[8].textContent.trim();
+        document.getElementById('editLongitude').value = row.cells[9].textContent.trim();
+        document.getElementById('editSize').value = row.cells[10].textContent.trim();
+        document.getElementById('editSizeUnit').value = row.cells[11].textContent.trim();
+        document.getElementById('editPrice').value = row.cells[12].textContent.trim();
+        document.getElementById('editActiveStatus').checked = row.cells[13].textContent.trim() === 'Yes';
+        document.getElementById('editSoldStatus').checked = row.cells[14].textContent.trim() === 'Yes';
+        document.getElementById('editModal').style.display = 'block';
+    }
+
+    function closeModal() {
+        document.getElementById('editModal').style.display = 'none';
+        currentListingId = null;
+    }
+
+    // Save Changes
+    document.getElementById('editForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = {
+            purpose: document.getElementById('editPurpose').value,
+            category: document.getElementById('editCategory').value,
+            title: document.getElementById('editTitle').value,
+            description: document.getElementById('editDescription').value,
+            address: document.getElementById('editAddress').value,
+            latitude: document.getElementById('editLatitude').value,
+            longitude: document.getElementById('editLongitude').value,
+            size: document.getElementById('editSize').value,
+            size_unit: document.getElementById('editSizeUnit').value,
+            price: document.getElementById('editPrice').value,
+            active_status: document.getElementById('editActiveStatus').checked,
+            sold_status: document.getElementById('editSoldStatus').checked,
+        };
+        fetch(`/listings/edit/${currentListingId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                closeModal();
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while updating the listing.');
+        });
+    });
+
+    // Delete Listing
+    function deleteListing(listingId) {
+        if (!confirm('Are you sure you want to delete this listing? This action cannot be undone.')) {
+            return;
+        }
+        fetch(`/listings/delete/${listingId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin',
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while deleting the listing.');
+        });
+    }
+
+    // Close modal if clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('editModal');
+        if (event.target == modal) {
+            closeModal();
+        }
+    }
+</script>
+{% endblock %}

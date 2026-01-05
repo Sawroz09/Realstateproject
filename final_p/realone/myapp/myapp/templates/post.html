@@ -1,0 +1,898 @@
+{% load static %}
+{% static 'images/pp.svg' as default_pic %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MySite Map and Login</title>
+  {% include 'includes/alert.html' %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  
+  {% block extra_head %}{% endblock %}
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding-top: 60px;
+    }
+
+    /* Navbar Styles */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background-color: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #333;
+      font-family: Arial, sans-serif;
+      z-index: 10000;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .logo {
+      font-weight: bold;
+      font-size: 24px;
+      color: #333;
+    }
+
+    .nav-items {
+      position: relative;
+    }
+
+    #loginBtn {
+      background: transparent;
+      border: 2px solid #667eea;
+      color: #667eea;
+      padding: 8px 14px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: 600;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+
+    #loginBtn:hover {
+      background: #667eea;
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    #PostBtn {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border: none;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-weight: 600;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      transition: all 0.3s ease;
+      margin-right: 10px;
+    }
+
+    #PostBtn img {
+      width: 20px;
+      height: 20px;
+      filter: invert(100%);
+    }
+
+    #PostBtn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(102, 126, 234, 0.6);
+    }
+
+    .dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 40px;
+      background: white;
+      color: black;
+      padding: 20px;
+      width: 280px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.25);
+      border-radius: 12px;
+      z-index: 1000;
+    }
+
+    .dropdown.active {
+      display: block;
+    }
+
+    .dropdown form {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .dropdown input,
+    .dropdown button {
+      margin-bottom: 10px;
+      padding: 8px;
+      font-size: 14px;
+      border-radius: 6px;
+      border: 1px solid #ddd;
+    }
+
+    .forgot-pw {
+      font-size: 13px;
+      color: #667eea;
+      text-decoration: none;
+      margin-bottom: 12px;
+      display: inline-block;
+    }
+
+    .divider {
+      text-align: center;
+      color: #666;
+      margin: 8px 0;
+      font-size: 14px;
+    }
+
+    .google-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+      border: 1px solid #ccc;
+      color: #444;
+      padding: 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .google-icon {
+      height: 18px;
+      width: 18px;
+      margin-right: 8px;
+    }
+
+    /* Animated Sidebar Styles */
+    .tembar {
+      position: fixed;
+      left: 20px;
+      top: 80px;
+      width: 280px;
+      height: calc(100vh - 100px);
+      background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 1000;
+    }
+
+    .tembar::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+      pointer-events: none;
+    }
+
+    .tembar:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1);
+    }
+
+    .tembar .logo {
+      padding: 30px 25px;
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-align: center;
+      position: relative;
+      animation: logoGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes logoGlow {
+      0% { filter: drop-shadow(0 0 5px rgba(102, 126, 234, 0.3)); }
+      100% { filter: drop-shadow(0 0 15px rgba(118, 75, 162, 0.5)); }
+    }
+
+    .sidebarnav {
+      list-style: none;
+      padding: 0 15px;
+      margin: 0;
+    }
+
+    .sidebarnav li {
+      margin-bottom: 8px;
+      position: relative;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      padding: 15px 20px;
+      text-decoration: none;
+      color: #64748b;
+      font-weight: 500;
+      border-radius: 15px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nav-link::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transition: left 0.5s;
+    }
+
+    .nav-link:hover::before {
+      left: 100%;
+    }
+
+    .nav-link:hover {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      transform: translateX(5px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .nav-link.active {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 8px;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: translateY(-50%) scale(1); }
+      50% { opacity: 0.5; transform: translateY(-50%) scale(1.2); }
+    }
+
+    .nav-dropdown {
+      position: relative;
+    }
+
+    .dropdown-toggle::after {
+      content: '▼';
+      font-size: 12px;
+      margin-left: auto;
+      transition: transform 0.3s ease;
+    }
+
+    .nav-dropdown.active .dropdown-toggle::after {
+      transform: rotate(180deg);
+    }
+
+    .submenu {
+      list-style: none;
+      max-height: 0;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      background: rgba(248, 250, 252, 0.5);
+      border-radius: 12px;
+      margin-top: 5px;
+      opacity: 0;
+      padding: 0;
+    }
+
+    .nav-dropdown.active .submenu,
+    .nav-dropdown:hover .submenu {
+      max-height: 200px;
+      opacity: 1;
+      padding: 10px 0;
+    }
+
+    .submenu .nav-link {
+      padding: 12px 25px 12px 40px;
+      font-size: 14px;
+      margin-bottom: 4px;
+      position: relative;
+    }
+
+    .submenu .nav-link::before {
+      content: '•';
+      position: absolute;
+      left: 25px;
+      color: #cbd5e1;
+      transition: color 0.3s ease;
+    }
+
+    .submenu .nav-link:hover::before,
+    .submenu .nav-link.active::before {
+      color: white;
+    }
+
+    /* Main Content Styles */
+    .main-content {
+      margin-left: 320px;
+      padding: 20px;
+      margin-top: 20px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      margin-right: 20px;
+      min-height: calc(100vh - 120px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Post Container Styles */
+    .post-container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 30px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .post-container h2 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: #333;
+    }
+
+    .form-group .required {
+      color: red;
+      margin-right: 4px;
+    }
+
+    .form-group input[type="radio"] {
+      margin-right: 10px;
+    }
+
+    .categories {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .categories button {
+      padding: 6px 12px;
+      border: 1px solid #ccc;
+      background-color: #f1f1f1;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .categories button:hover {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+      transition: border-color 0.3s ease;
+    }
+
+    input[type="text"]:focus {
+      border-color: #667eea;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    /* Map Styles */
+    #map {
+      height: 500px;
+      width: 100%;
+      margin-top: 20px;
+      border: 1px solid #ccc;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Mobile Responsiveness */
+    @media (max-width: 768px) {
+      .tembar {
+        position: fixed;
+        left: -280px;
+        top: 60px;
+        height: calc(100vh - 60px);
+        transition: left 0.3s ease;
+        z-index: 10001;
+      }
+
+      .tembar.mobile-open {
+        left: 0;
+      }
+
+      .main-content {
+        margin-left: 20px;
+        margin-right: 20px;
+      }
+
+      .mobile-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 10000;
+      }
+
+      .mobile-overlay.active {
+        display: block;
+      }
+
+      .mobile-menu-btn {
+        display: flex;
+        flex-direction: column;
+        width: 30px;
+        height: 20px;
+        cursor: pointer;
+        justify-content: space-between;
+      }
+
+      .mobile-menu-btn span {
+        width: 100%;
+        height: 2px;
+        background: #667eea;
+        transition: all 0.3s ease;
+      }
+
+      nav .logo {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+    }
+
+    @media (min-width: 769px) {
+      .mobile-menu-btn {
+        display: none;
+      }
+    }
+
+    /* Scrollbar Styling */
+    .tembar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .tembar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .tembar::-webkit-scrollbar-thumb {
+      background: rgba(102, 126, 234, 0.3);
+      border-radius: 3px;
+    }
+
+    .tembar::-webkit-scrollbar-thumb:hover {
+      background: rgba(102, 126, 234, 0.5);
+    }
+
+
+    {% comment %} theme {% endcomment %}
+
+    /* Light Theme is default */
+
+body.dark-theme {
+  background-color: #121212;
+  color: #e0e0e0;
+}
+
+body.dark-theme nav,
+body.dark-theme .dropdown,
+body.dark-theme .hamburger-dropdown {
+  background-color: #1c1c1c !important;
+  color: #eee !important;
+}
+
+body.dark-theme a {
+  color: #8ad;
+}
+
+body.dark-theme input,
+body.dark-theme textarea {
+  background-color: #2a2a2a;
+  color: #eee;
+  border: 1px solid #444;
+}
+
+body.dark-theme .alert {
+  background-color: #222;
+  color: #ddd;
+  border-color: #444;
+}
+
+body.dark-theme .hamburger-dropdown a {
+  color: #ddd !important;
+}
+
+body.dark-theme .search-container input {
+  background: #333;
+  color: #fff;
+}
+body.dark-theme .tembar {
+  background: #222;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.7);
+  backdrop-filter: none;
+}
+
+body.dark-theme .nav-link {
+  color: #bbb;
+}
+
+body.dark-theme .nav-link.active,
+body.dark-theme .nav-link:hover {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+}
+
+body.dark-theme .submenu {
+  background: rgba(40, 40, 40, 0.7); /* darker background */
+  color: #ccc;
+}
+
+body.dark-theme .submenu .nav-link {
+  color: #ccc;
+}
+
+body.dark-theme .submenu .nav-link:hover {
+  color: white;
+}
+
+
+body.dark-theme .upload-container {
+  background: #222; /* dark background */
+  box-shadow: 0 8px 24px rgba(255, 255, 255, 0.05);
+  color: #ddd; /* light text */
+}
+
+body.dark-theme .upload-title {
+  color: #ddd;
+}
+
+body.dark-theme .file-input {
+  background-color: #333;
+  border-color: #555;
+  color: #ddd;
+}
+
+body.dark-theme .file-input:hover,
+body.dark-theme .file-input:focus {
+  border-color: #888;
+  background-color: #444;
+}
+
+body.dark-theme .preview-container {
+  background: #111;
+  box-shadow: 0 6px 20px rgba(255, 255, 255, 0.1);
+}
+
+body.dark-theme .preview-img {
+  box-shadow: 0 8px 22px rgba(255, 255, 255, 0.15);
+}
+
+
+body.dark-theme {
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  color: #ddd;
+}
+
+body.dark-theme .main-content {
+  background-color: #000000; /* solid black background */
+  color: #ddd;
+}
+
+
+  </style>
+</head>
+
+<body class="dark-theme" >
+  {% include 'includes/navbar.html' %}
+
+  <!-- Mobile Menu Button -->
+  <div class="mobile-menu-btn" onclick="toggleMobileSidebar()">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <!-- Mobile Overlay -->
+  <div class="mobile-overlay" onclick="closeMobileSidebar()"></div>
+
+  <!-- Animated Sidebar -->
+  <div class="tembar" id="sidebar">
+    <h2 class="logo">MyProperties</h2>
+    <ul class="sidebarnav">
+      <input type="hidden" name="user_id" value="{{ user_id }}">
+
+      <li>
+        {% with current_page|default:"dashboard" as current %}
+        <a href="{% url 'dashboard' %}" 
+           data-url="{% url 'dashboard' %}" 
+           class="nav-link{% if current == 'dashboard' %} active{% endif %}">
+           Dashboard
+        </a>
+        {% endwith %}
+      </li>
+      
+      <!-- Property Dropdown -->
+      <li class="nav-dropdown{% if current_page in 'add_property active_properties sold_properties' %} active{% endif %}">
+        <a href="#" class="nav-link dropdown-toggle">Property</a>
+        <ul class="submenu">
+          <li>
+            <a href="{% url 'add_property' %}" 
+               data-url="{% url 'add_property' %}" 
+               class="nav-link{% if current_page == 'add_property' %} active{% endif %}">
+               Add Property
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'active_properties' %}" 
+               data-url="{% url 'active_properties' %}" 
+               class="nav-link{% if current_page == 'active_properties' %} active{% endif %}">
+               Active Properties
+            </a>
+          </li>
+          <li>
+            <a href="{% url 'sold_properties' %}" 
+               data-url="{% url 'sold_properties' %}" 
+               class="nav-link{% if current_page == 'sold_properties' %} active{% endif %}">
+               Sold Properties
+            </a>
+          </li>
+        </ul>
+      </li>
+      
+      <li>
+        <a href="{% url 'billings' %}" 
+           data-url="{% url 'billings' %}" 
+           class="nav-link{% if current_page == 'billings' %} active{% endif %}">
+           Billings
+        </a>
+      </li>
+      
+     
+    </ul>
+  </div>
+
+  <div class="main-content">
+    {% block content %}
+    
+    {% endblock %}
+   
+  </div>
+  
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <script>
+      // ✅ Function to load profile.html via AJAX
+  function loadProfile() {
+    const container = document.getElementById('property-detail-container');
+    // Optionally hide container while loading to avoid flicker
+  container.style.display = 'none';
+    fetch('/profile/?ajax=1')  // 🔁 Adjust this URL if needed
+      .then(res => res.text())
+      .then(html => {
+        container.innerHTML = html;
+
+        // Hide map and show profile section
+        document.getElementById('map-container').style.display = 'none';
+        container.style.display = 'block';
+        document.getElementById('page-footer').style.display = 'block';
+
+        // Activate toggle functionality
+        setupProfileToggle(container);
+
+        
+      })
+      .catch(err => {
+        console.error('Failed to load profile:', err);
+        alert('Failed to load profile.');
+      });
+  }
+    document.addEventListener('DOMContentLoaded', () => {
+      initAll();
+      setupAnimatedNavigation();
+    });
+
+    // Enhanced navigation with animations
+    function setupAnimatedNavigation() {
+      const navLinks = document.querySelectorAll('.nav-link');
+      const dropdownToggles = document.querySelectorAll('.dropdown-toggle');
+      const dropdowns = document.querySelectorAll('.nav-dropdown');
+
+      // Handle dropdown toggles
+      dropdownToggles.forEach(toggle => {
+        toggle.addEventListener('click', function(e) {
+          e.preventDefault();
+          const dropdown = this.closest('.nav-dropdown');
+          dropdown.classList.toggle('active');
+          
+          // Close other dropdowns
+          dropdowns.forEach(d => {
+            if (d !== dropdown) {
+              d.classList.remove('active');
+            }
+          });
+        });
+      });
+
+      // Handle navigation with your existing logic
+      const links = document.querySelectorAll('.nav-link[data-url]');
+      links.forEach(link => {
+        link.addEventListener('click', (e) => {
+          if (!link.classList.contains('dropdown-toggle')) {
+            e.preventDefault();
+            const targetUrl = link.getAttribute('data-url');
+            if (targetUrl) {
+              // Add loading animation
+              link.style.transform = 'scale(0.95)';
+              setTimeout(() => {
+                link.style.transform = '';
+                window.location.href = targetUrl;
+              }, 150);
+            }
+          }
+        });
+      });
+
+      // Add hover effects
+      navLinks.forEach(link => {
+        link.addEventListener('mouseenter', function() {
+          if (!this.classList.contains('dropdown-toggle')) {
+            this.style.transform = 'translateX(5px)';
+          }
+        });
+        
+        link.addEventListener('mouseleave', function() {
+          if (!this.classList.contains('active') && !this.classList.contains('dropdown-toggle')) {
+            this.style.transform = '';
+          }
+        });
+      });
+    }
+
+    // Mobile sidebar functions
+    function toggleMobileSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.querySelector('.mobile-overlay');
+      
+      sidebar.classList.toggle('mobile-open');
+      overlay.classList.toggle('active');
+    }
+
+    function closeMobileSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.querySelector('.mobile-overlay');
+      
+      sidebar.classList.remove('mobile-open');
+      overlay.classList.remove('active');
+    }
+
+    // Your existing functions
+    function initAll() {
+      console.log('Initializing all components...');
+      initDropdown();
+      if (typeof initImagePreview === 'function') initImagePreview();
+    }
+
+    function initDropdown() {
+      const loginBtn = document.getElementById("loginBtn");
+      const loginDropdown = document.getElementById("loginDropdown");
+
+      if (!loginBtn || !loginDropdown) return;
+
+      // Remove previously attached event listeners if any by cloning node
+      const newLoginBtn = loginBtn.cloneNode(true);
+      loginBtn.parentNode.replaceChild(newLoginBtn, loginBtn);
+
+      const newLoginDropdown = loginDropdown.cloneNode(true);
+      loginDropdown.parentNode.replaceChild(newLoginDropdown, loginDropdown);
+
+      // Set up dropdown again
+      newLoginBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const isExpanded = newLoginBtn.getAttribute("aria-expanded") === "true";
+        newLoginDropdown.style.display = isExpanded ? "none" : "block";
+        newLoginBtn.setAttribute("aria-expanded", (!isExpanded).toString());
+      });
+
+      document.addEventListener("click", function () {
+        if (newLoginDropdown.style.display === "block") {
+          newLoginDropdown.style.display = "none";
+          newLoginBtn.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      newLoginDropdown.addEventListener("click", function (e) {
+        e.stopPropagation();
+      });
+    }
+
+    // Auto-expand property dropdown if on property page
+    document.addEventListener('DOMContentLoaded', function() {
+      const propertyPages = ['add_property', 'active_properties', 'sold_properties'];
+      const currentPage = '{{ current_page }}';
+      
+      if (propertyPages.includes(currentPage)) {
+        const dropdown = document.querySelector('.nav-dropdown');
+        if (dropdown) {
+          dropdown.classList.add('active');
+        }
+      }
+    });
+  </script>
+
+  {% block bscripts %}{% endblock %}
+</body>
+</html>

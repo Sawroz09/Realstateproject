@@ -1,0 +1,945 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Map | Sajilo Karobar</title>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    /* ---------- Map + Dark filter ---------- */
+    body.dark-theme #map { filter: brightness(0.85) invert(0.9) hue-rotate(180deg); }
+    #map { height: 100vh; width: 100%; }
+
+    /* ---------- Floating info panel ---------- */
+    .info-panel{display:none;position:fixed;bottom:30px;left:50%;transform:translateX(-50%);
+      background:#fff;color:#222;padding:20px 25px;border-radius:20px;font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif;
+      z-index:1000;box-shadow:0 8px 24px rgba(0,0,0,.2);width:90%;max-width:620px;transition:.3s}
+    .dark-theme .info-panel{background:linear-gradient(145deg,#222,#111);color:#eee;box-shadow:0 8px 24px rgba(0,0,0,.8)}
+    .info-content{display:flex;align-items:center;gap:20px}
+    .info-thumbnail{width:160px;height:160px;object-fit:cover;border-radius:18px;box-shadow:0 6px 14px rgba(0,0,0,.3)}
+    .dark-theme .info-thumbnail{box-shadow:0 6px 14px rgba(0,0,0,.7)}
+    .info-details{flex:1}
+    .info-title{margin:0 0 8px;font-size:22px;font-weight:700;color:#28a745;text-shadow:0 0 4px #28a74533}
+    .info-fields p{font-size:15px;line-height:1.4;margin:4px 0}
+    .info-fields strong{color:#555}.dark-theme .info-fields strong{color:#aaa}
+    .price-highlight{color:#00aa66;font-weight:bold}
+    .info-buttons{margin-top:20px;display:flex;gap:14px;flex-wrap:wrap;justify-content:flex-end}
+    .btn-view,.btn-close{border:none;padding:10px 20px;border-radius:10px;cursor:pointer;font-size:15px;font-weight:600;
+      display:flex;align-items:center;gap:8px;transition:.3s}
+    .btn-view{background:#28a745;color:#fff;box-shadow:0 4px 10px rgba(40,167,69,.6)}
+    .btn-close{background:#dc3545;color:#fff;box-shadow:0 4px 10px rgba(220,53,69,.6)}
+
+    /* ---------- Category buttons ---------- */
+    .categories1{position:fixed;top:50%;right:20px;transform:translateY(-50%);z-index:1001;
+      display:flex;flex-direction:column;gap:12px}
+    .category-button{font-family:'Poppins',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;
+      padding:14px 24px;font-size:1rem;font-weight:600;color:#fff;background:linear-gradient(45deg,#111,#333);
+      border-radius:40px;border:none;cursor:pointer;position:relative;overflow:hidden;text-transform:uppercase;
+      box-shadow:0 4px 15px rgba(0,0,0,.5);transition:transform .3s,box-shadow .3s}
+    .category-button .icon{font-size:1.25rem}
+    .category-button::before{content:'';position:absolute;top:0;left:-100%;width:300%;height:100%;
+      background:linear-gradient(120deg,#222,#555,#222);transition:.5s;z-index:0}
+    .category-button:hover::before{left:0}
+    .category-button:hover{transform:scale(1.08);box-shadow:0 8px 30px rgba(0,0,0,.7)}
+    .category-button .icon,.category-button .text{position:relative;z-index:1}
+    @keyframes icon-bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+    .category-button:hover .icon{animation:icon-bounce .5s}
+    /* highlight active filter */
+    .active-btn{background:linear-gradient(45deg,#0069d9,#0053ba) !important;}
+
+    /* Save Heart Button */
+    .save-icon {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-size: 26px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      z-index: 10;
+      transition: transform 0.2s ease, color 0.3s ease;
+      color: #ccc;
+    }
+
+    .save-icon.saved {
+      color: #ff2e63;
+      animation: heart-pop 0.4s ease;
+    }
+
+    @keyframes heart-pop {
+      0% { transform: scale(1); }
+      25% { transform: scale(1.3); }
+      50% { transform: scale(0.95); }
+      75% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .dark-theme .save-icon { color: #aaa; }
+    .dark-theme .save-icon.saved { color: #ff5b7f; }
+
+    .save-icon.saved {
+      color: red;
+    }
+
+    /* ========== Compact Portrait Video Carousel ========== */
+    .video-carousel-wrapper {
+      position: fixed;
+      top: 23%;
+      right: 20px;
+      transform: translateY(-50%);
+      width: 200px;
+      z-index: 1050;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .video-carousel-wrapper:hover {
+      transform: translateY(-50%) scale(1.02);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .dark-theme .video-carousel-wrapper {
+      background: rgba(30, 30, 30, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .video-carousel-container {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      position: relative;
+      padding: 8px 8px 24px 8px;
+    }
+
+    .dark-theme .video-carousel-container {
+      background: #1e1e1e;
+    }
+
+    /* Close Button */
+    .carousel-close {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: bold;
+      color: #333;
+      cursor: pointer;
+      z-index: 3;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+    }
+
+    .carousel-close:hover {
+      background: #f8f8f8;
+      transform: scale(1.1);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+
+    .dark-theme .carousel-close {
+      background: #111;
+      border-color: #555;
+      color: #eee;
+    }
+
+    .dark-theme .carousel-close:hover {
+      background: #333;
+    }
+
+    /* Video carousel */
+    .video-carousel {
+      display: flex;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      gap: 8px;
+      padding: 0 8px;
+      margin: 0 0 8px;
+      scrollbar-width: none;
+      position: relative;
+    }
+
+    .video-carousel::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Scroll indicators */
+    .video-carousel::before,
+    .video-carousel::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 15px;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .video-carousel::before {
+      left: 8px;
+      background: linear-gradient(to right, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 100%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .video-carousel::after {
+      right: 8px;
+      background: linear-gradient(to left, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 100%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .dark-theme .video-carousel::before,
+    .dark-theme .video-carousel::after {
+      background: linear-gradient(to right, rgba(30, 30, 30, 1) 0%, rgba(30, 30, 30, 0) 100%);
+    }
+
+    .dark-theme .video-carousel::after {
+      background: linear-gradient(to left, rgba(30, 30, 30, 1) 0%, rgba(30, 30, 30, 0) 100%);
+    }
+
+    .video-carousel.scroll-left::before {
+      opacity: 1;
+    }
+
+    .video-carousel.scroll-right::after {
+      opacity: 1;
+    }
+
+    /* Video cards */
+    .video-card {
+      min-width: 84px;
+      width: 84px;
+      height: 150px;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      background: #000;
+      cursor: pointer;
+      flex: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .video-card:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+      z-index: 2;
+    }
+
+    .dark-theme .video-card {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .video-thumbnail {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.95;
+      transition: transform 0.4s ease;
+    }
+
+    .video-card:hover .video-thumbnail {
+      transform: scale(1.05);
+    }
+
+    /* Play icon */
+    .play-icon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 30px;
+      height: 30px;
+      background: rgba(0, 0, 0, 0.7);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 12px;
+      opacity: 0.9;
+      transition: all 0.3s ease;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    }
+
+    .video-card:hover .play-icon {
+      transform: translate(-50%, -50%) scale(1.1);
+      background: rgba(0, 0, 0, 0.8);
+      width: 34px;
+      height: 34px;
+    }
+
+    .play-icon::before {
+      content: '▶';
+      font-size: 14px;
+      margin-left: 2px;
+    }
+
+    /* Video caption */
+    .video-caption {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      right: 6px;
+      color: white;
+      font-size: 10px;
+      font-weight: 500;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+      transition: bottom 0.3s ease;
+      backdrop-filter: blur(3px);
+      padding: 3px 5px;
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    .video-card:hover .video-caption {
+      bottom: 8px;
+    }
+
+    .video-caption h3 {
+      margin: 0 0 1px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .video-caption p {
+      margin: 0;
+      font-size: 9px;
+      opacity: 0.9;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Inline Video Player */
+    .video-inline-player {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      display: none;
+      flex-direction: column;
+      z-index: 10;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .video-inline-player.active {
+      display: flex;
+    }
+
+    .inline-video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* Video controls */
+    .video-controls {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 6px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .video-card:hover .video-controls {
+      opacity: 1;
+    }
+
+    .video-play-pause {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: white;
+      backdrop-filter: blur(5px);
+      font-size: 12px;
+    }
+
+    .video-play-pause:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .video-play-pause::before {
+      content: '▶';
+      font-size: 12px;
+    }
+
+    .video-play-pause.paused::before {
+      content: '❚❚';
+    }
+
+    /* Loading indicator */
+    .video-loading {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 30px;
+      height: 30px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top: 2px solid white;
+      animation: spin 1s linear infinite;
+      display: none;
+    }
+
+    @keyframes spin {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* Video modal */
+    .video-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .video-modal-content {
+      position: relative;
+      width: 80%;
+      max-width: 1000px;
+      height: 70%;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .video-modal-video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .video-modal-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      width: 40px;
+      height: 40px;
+      background: rgba(0, 0, 0, 0.5);
+      border: none;
+      border-radius: 50%;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(5px);
+      transition: all 0.3s ease;
+    }
+
+    .video-modal-close:hover {
+      background: rgba(0, 0, 0, 0.8);
+      transform: scale(1.1);
+    }
+
+  </style>
+</head>
+
+<body>
+  <!-- Map -->
+  <div id="map"></div>
+
+  <!-- Category filter buttons -->
+  <div class="categories1">
+    <button class="category-button" data-type="house">
+      <span class="icon">🏠</span><span class="text">Houses</span>
+    </button>
+    <button class="category-button" data-type="rent">
+      <span class="icon">🏢</span><span class="text">Apartment</span>
+    </button>
+    <button class="category-button" data-type="land">
+      <span class="icon">🌳</span><span class="text">Land</span>
+    </button>
+  </div>
+
+  <!-- Compact Portrait Video Carousel -->
+  <div class="video-carousel-wrapper">
+    <div class="video-carousel-container">
+      <button class="carousel-close">×</button>
+      <div class="video-carousel" id="video-carousel">
+        <!-- Videos will be added here dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Info Panel -->
+  <div id="property-info" class="info-panel">
+    <button id="save-property-btn" class="save-icon" title="Save">🤍</button>
+    <div class="info-content">
+      <img id="info-thumbnail" src="{% static 'images/default-thumbnail.png' %}" class="info-thumbnail" />
+      <div class="info-details">
+        <h3 id="info-name" class="info-title">Property Name</h3>
+        <div class="info-fields">
+          <p><strong>Purpose:</strong> <span id="info-purpose"></span></p>
+          <p><strong>Category:</strong> <span id="info-category"></span></p>
+          <p><strong>Address:</strong> <span id="info-address"></span></p>
+          <p><strong>Size:</strong> <span id="info-size"></span></p>
+          <p><strong>Price:</strong> <span id="info-price" class="price-highlight"></span></p>
+          <p><strong>Posted on:</strong> <span id="info-posted"></span></p>
+        </div>
+      </div>
+    </div>
+    <div class="info-buttons">
+      <button id="view-detail-btn" class="btn-view"><span>🔍</span> View Detail</button>
+      <button onclick="closePopup()" class="btn-close"><span>❌</span> Close</button>
+    </div>
+  </div>
+
+  <!-- Django config constants -->
+  <script>
+    const PROPERTY_DETAIL_BASE_URL = "{% url 'property_detail' 9999 %}".replace(/9999\/?$/, "");
+    const DEFAULT_THUMBNAIL = "{% static 'images/default-thumbnail.png' %}";
+  </script>
+
+  <!-- Main Script -->
+<script>
+  let map, markers = [], allLocations = [], selectedPropertyId = null;
+
+document.addEventListener("DOMContentLoaded", () => {
+  const btn = document.getElementById("save-property-btn");
+
+  if (typeof selectedPropertyId !== "undefined" && selectedPropertyId) {
+    // 🔍 Fetch initial status from server
+    fetch(`/watchlist/status/${selectedPropertyId}/`, {
+      method: "GET",
+      headers: {
+        "X-Requested-With": "XMLHttpRequest"
+      }
+    })
+    .then(res => res.json())
+    .then(data => {
+      const isActive = data.is_active;
+      btn.classList.toggle("saved", isActive);
+      btn.textContent = isActive ? "❤️" : "🤍";
+    })
+    .catch(err => {
+      console.error("❌ Error fetching watchlist status:", err);
+      btn.textContent = "🤍"; // fallback
+    });
+  } else {
+    btn.textContent = "🤍";
+  }
+
+  // 🔁 On click toggle status
+  btn.addEventListener("click", () => {
+    if (!selectedPropertyId) {
+      alert("⚠️ Please select a property first.");
+      return;
+    }
+
+    const isNowSaved = btn.classList.toggle("saved");
+    btn.textContent = isNowSaved ? "❤️" : "🤍";
+    console.log(`Property ${selectedPropertyId} ${isNowSaved ? "saved" : "unsaved"}`);
+
+    fetch(`/watchlist/toggle/${selectedPropertyId}/`, {
+      method: "GET",
+      headers: {
+        "X-Requested-With": "XMLHttpRequest"
+      }
+    })
+    .then(response => response.json())
+    .then(data => {
+      const realStatus = data.is_active;
+      btn.classList.toggle("saved", realStatus);
+      btn.textContent = realStatus ? "❤️" : "🤍";
+    })
+    .catch(error => {
+      console.error("❌ Error updating watchlist:", error);
+      alert("Failed to update save status. Please try again.");
+      // Revert to previous state
+      btn.classList.toggle("saved");
+      btn.textContent = btn.classList.contains("saved") ? "❤️" : "🤍";
+    });
+  });
+
+  // Initialize video carousel functionality
+  initializeVideoCarousel();
+});
+
+// Video carousel functionality
+function initializeVideoCarousel() {
+  const carousel = document.getElementById("video-carousel");
+  
+  function updateScrollIndicators() {
+    if (carousel.scrollLeft > 5) {
+      carousel.classList.add("scroll-left");
+    } else {
+      carousel.classList.remove("scroll-left");
+    }
+    
+    if (carousel.scrollLeft < carousel.scrollWidth - carousel.clientWidth - 5) {
+      carousel.classList.add("scroll-right");
+    } else {
+      carousel.classList.remove("scroll-right");
+    }
+  }
+  
+  // Initial check
+  updateScrollIndicators();
+  
+  // Update on scroll
+  carousel.addEventListener("scroll", updateScrollIndicators);
+  
+  // Close carousel button
+  document.querySelector('.carousel-close').addEventListener('click', function() {
+    document.querySelector('.video-carousel-wrapper').style.display = 'none';
+  });
+}
+
+// Video modal functionality
+window.openVideoModal = function(videoSrc) {
+  const modal = document.createElement('div');
+  modal.classList.add('video-modal');
+  
+  modal.innerHTML = `
+    <div class="video-modal-content">
+      <button class="video-modal-close">×</button>
+      <video controls autoplay playsinline class="video-modal-video">
+        <source src="${videoSrc}" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+    </div>
+  `;
+  
+  document.body.appendChild(modal);
+  
+  // Close modal when clicking outside video
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) {
+      modal.remove();
+    }
+  });
+  
+  // Close button functionality
+  modal.querySelector('.video-modal-close').addEventListener('click', () => {
+    modal.remove();
+  });
+};
+
+// Inline video player functionality
+function createInlineVideoPlayer(card, videoSrc) {
+  const inlinePlayer = document.createElement('div');
+  inlinePlayer.classList.add('video-inline-player');
+  
+  inlinePlayer.innerHTML = `
+    <video class="inline-video" playsinline>
+      <source src="${videoSrc}" type="video/mp4">
+    </video>
+    <div class="video-loading"></div>
+    <div class="video-controls">
+      <button class="video-play-pause">▶</button>
+    </div>
+  `;
+  
+  card.appendChild(inlinePlayer);
+  
+  const video = inlinePlayer.querySelector('.inline-video');
+  const playPauseBtn = inlinePlayer.querySelector('.video-play-pause');
+  const loading = inlinePlayer.querySelector('.video-loading');
+  
+  // Handle play/pause
+  playPauseBtn.addEventListener('click', () => {
+    if (video.paused) {
+      video.play();
+    } else {
+      video.pause();
+    }
+  });
+  
+  // Update play/pause button icon
+  video.addEventListener('play', () => {
+    playPauseBtn.classList.remove('paused');
+    playPauseBtn.textContent = '❚❚';
+  });
+  
+  video.addEventListener('pause', () => {
+    playPauseBtn.classList.add('paused');
+    playPauseBtn.textContent = '▶';
+  });
+  
+  // Loading state
+  video.addEventListener('waiting', () => {
+    loading.style.display = 'block';
+  });
+  
+  video.addEventListener('canplay', () => {
+    loading.style.display = 'none';
+  });
+  
+  // Play video when card is clicked
+  card.addEventListener('click', (e) => {
+    // Prevent event if clicking on controls
+    if (e.target.closest('.video-controls')) return;
+    
+    // Pause other videos
+    document.querySelectorAll('.video-inline-player.active').forEach(player => {
+      if (player !== inlinePlayer) {
+        player.querySelector('video').pause();
+        player.classList.remove('active');
+      }
+    });
+    
+    inlinePlayer.classList.add('active');
+    video.play();
+  });
+  
+  // Pause video when clicking outside
+  document.addEventListener('click', (e) => {
+    if (!card.contains(e.target) && inlinePlayer.classList.contains('active')) {
+      video.pause();
+      inlinePlayer.classList.remove('active');
+    }
+  });
+}
+
+// Render video carousel
+function renderVideoCarousel(locations) {
+  const carousel = document.getElementById("video-carousel");
+  carousel.innerHTML = '';
+  
+  // Filter locations that have videos
+  const videosToShow = locations.filter(loc => loc.video_url);
+  
+  videosToShow.forEach(loc => {
+    const card = document.createElement('div');
+    card.className = 'video-card';
+    
+    card.innerHTML = `
+      <img src="${loc.thumbnail_url || DEFAULT_THUMBNAIL}" alt="${loc.name || 'Video'}" class="video-thumbnail" />
+      <div class="play-icon"></div>
+      <div class="video-caption">
+        <h3>${loc.name || 'No Title'}</h3>
+        <p>${loc.address || ''}</p>
+      </div>
+    `;
+    
+    // Create inline video player
+    createInlineVideoPlayer(card, loc.video_url);
+    
+    // Open modal on double click
+   card.addEventListener('dblclick', (e) => {
+  e.stopPropagation();
+  const videoIndex = videosToShow.findIndex(v => v.id === loc.id);
+  window.location.href = `/shorts/?start=${videoIndex}`;
+});
+
+    carousel.appendChild(card);
+  });
+  
+  // Update scroll indicators after adding videos
+  setTimeout(() => {
+    const carousel = document.getElementById("video-carousel");
+    if (carousel.scrollLeft > 5) {
+      carousel.classList.add("scroll-left");
+    } else {
+      carousel.classList.remove("scroll-left");
+    }
+    
+    if (carousel.scrollLeft < carousel.scrollWidth - carousel.clientWidth - 5) {
+      carousel.classList.add("scroll-right");
+    } else {
+      carousel.classList.remove("scroll-right");
+    }
+  }, 100);
+}
+
+window.addEventListener("load", () => {
+  // Initialize map
+  map = L.map("map").setView([27.7172, 85.324], 10);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: "© Sajilo Karobar"
+  }).addTo(map);
+
+  // Define icons for markers (adjust URLs if needed)
+  const icons = {
+    house: L.icon({iconUrl:"{% static 'images/home-marker.png' %}", iconSize:[40,40], iconAnchor:[20,40]}),
+    land : L.icon({iconUrl:"{% static 'images/landsvg.png' %}", iconSize:[40,40], iconAnchor:[20,40]}),
+    rent : L.icon({iconUrl:"{% static 'images/room.png' %}", iconSize:[40,40], iconAnchor:[20,40]})
+  };
+
+  // Load all properties from backend
+  fetch("{% url 'property_locations' %}")
+    .then(res => res.json())
+    .then(locations => {
+      allLocations = locations;
+
+      // Display all markers always
+      displayMarkers(allLocations);
+      
+      // Render video carousel
+      renderVideoCarousel(allLocations);
+
+      // If there is a ?location= in URL, geocode & zoom map there (without filtering markers)
+      const params = new URLSearchParams(window.location.search);
+      const locationFilter = params.get("location");
+      if (locationFilter) {
+        const encoded = encodeURIComponent(locationFilter);
+        fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encoded}`)
+          .then(res => res.json())
+          .then(data => {
+            if (data.length > 0) {
+              const { lat, lon } = data[0];
+              map.setView([parseFloat(lat), parseFloat(lon)], 14); // Zoom in on searched location
+            }
+          })
+          .catch(() => {
+            console.warn("Nominatim geocoding failed");
+          });
+      }
+    })
+    .catch(() => alert("Couldn't load properties."));
+
+  // Helper to show markers
+  function displayMarkers(locations) {
+    // Remove old markers
+    markers.forEach(m => map.removeLayer(m));
+    markers = [];
+
+    if (!locations.length) {
+      map.setView([27.7172, 85.324], 10);
+      return;
+    }
+
+    const bounds = [];
+    locations.forEach(loc => {
+      const marker = L.marker([loc.latitude, loc.longitude], { icon: icons[loc.type] || icons.house }).addTo(map);
+      bounds.push([loc.latitude, loc.longitude]);
+
+    marker.on("click", () => {
+  selectedPropertyId = loc.id;
+  document.getElementById("property-info").style.display = "block";
+  document.getElementById("info-thumbnail").src = loc.thumbnail_url || DEFAULT_THUMBNAIL;
+  document.getElementById("info-name").textContent = loc.name || "No Title";
+  document.getElementById("info-purpose").textContent = loc.purpose || "N/A";
+  document.getElementById("info-category").textContent = loc.category || "N/A";
+  document.getElementById("info-address").textContent = loc.address || "N/A";
+  document.getElementById("info-size").textContent = loc.size || "N/A";
+  document.getElementById("info-price").textContent = loc.price ? `Rs. ${(+loc.price).toFixed(2)}` : "N/A";
+  document.getElementById("info-posted").textContent = loc.posted || "N/A";
+
+  // 🔁 Fetch updated heart status when marker is clicked
+  const btn = document.getElementById("save-property-btn");
+  fetch(`/watchlist/status/${selectedPropertyId}/`, {
+    method: "GET",
+    headers: {
+      "X-Requested-With": "XMLHttpRequest"
+    }
+  })
+  .then(res => res.json())
+  .then(data => {
+    const isActive = data.is_active;
+    btn.classList.toggle("saved", isActive);
+    btn.textContent = isActive ? "❤️" : "🤍";
+  })
+  .catch(err => {
+    console.error("❌ Error fetching watchlist status:", err);
+    btn.classList.remove("saved");
+    btn.textContent = "🤍";
+  });
+});
+
+
+      markers.push(marker);
+    });
+
+    // Fit map bounds to all markers
+    map.fitBounds(bounds.length === 1 ? [bounds[0]] : bounds, { padding: [50, 50] });
+  }
+
+  // Category button filters (unchanged)
+  function filterMarkersByType(type) {
+    const filtered = allLocations.filter(loc => loc.type === type);
+    displayMarkers(filtered);
+    renderVideoCarousel(filtered);
+  }
+
+  document.querySelectorAll(".category-button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".category-button").forEach(b => b.classList.remove("active-btn"));
+      btn.classList.add("active-btn");
+
+      const type = btn.getAttribute("data-type");
+      filterMarkersByType(type);
+    });
+  });
+});
+
+// Close info panel
+function closePopup() {
+  document.getElementById("property-info").style.display = "none";
+  selectedPropertyId = null;
+}
+
+// View detail button logic
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("view-detail-btn").onclick = () => {
+    if (!selectedPropertyId) {
+      alert("Please select a property first.");
+      return;
+    }
+    location.href = PROPERTY_DETAIL_BASE_URL + selectedPropertyId + "/";
+  };
+});
+
+</script>
+
+</body>
+</html>

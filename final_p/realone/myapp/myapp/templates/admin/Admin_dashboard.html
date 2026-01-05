@@ -1,0 +1,674 @@
+{% extends "admin/base.html" %}
+
+{% block css %}
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+
+
+
+    /* DARK THEME SUPPORT */
+.dark-theme {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    color: #e5e7eb;
+}
+
+.dark-theme .dashboard-header {
+    color: #60a5fa;
+}
+
+.dark-theme .stats-summary {
+    background: rgba(30, 41, 59, 0.6);
+    color: #e5e7eb;
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark-theme .card {
+    background: rgba(30, 41, 59, 0.9);
+    color: #e5e7eb;
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark-theme .card-title {
+    color: #9ca3af;
+}
+
+.dark-theme .chart-container {
+    background: rgba(30, 41, 59, 0.9);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark-theme .chart-title {
+    color: #e2e8f0;
+}
+
+.dark-theme .export-btn {
+    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1);
+}
+
+.dark-theme .loading {
+    color: #f3f4f6;
+}
+
+    .dashboard-header {
+        text-align: center;
+        margin-top:100px;
+        margin-bottom: 30px;
+        color: blue;
+        padding: 20px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .export-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top:30px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        padding: 0 20px;
+    }
+
+    .export-btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        color: white;
+    }
+
+    .export-btn.excel {
+        background: linear-gradient(45deg, #1e7e34, #28a745);
+    }
+
+    .export-btn.pdf {
+        background: linear-gradient(45deg, #dc2626, #ef4444);
+    }
+
+    .export-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+
+    .stats-summary {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 20px;
+        margin: 0 20px 30px 20px;
+        text-align: center;
+        color: black;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .loading {
+        display: none;
+        text-align: center;
+        color: white;
+        font-size: 1.1rem;
+        padding: 20px;
+    }
+
+    .dashboard-cards {
+        position:relative;
+        padding: 0 20px 20px 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    @media (min-width: 1200px) {
+        .dashboard-cards {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+
+    @media (min-width: 768px) and (max-width: 1199px) {
+        .dashboard-cards {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @media (max-width: 767px) {
+        .dashboard-cards {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 480px) {
+        .dashboard-cards {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 20px;
+        text-align: center;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+    }
+
+    .card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-icon {
+        font-size: 2.2rem;
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        margin: 0 auto 15px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .card-title {
+        color: #6b7280;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+    }
+
+    .card-value {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #1f2937;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .cute-emoji {
+        font-size: 1.2rem;
+        margin-left: 5px;
+    }
+
+    .charts-section {
+        display: grid;
+        gap: 30px;
+        margin: 40px 20px;
+    }
+
+    @media (min-width: 1024px) {
+        .charts-section {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    .chart-container {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .chart-title {
+        text-align: center;
+        margin-bottom: 25px;
+        color: #1f2937;
+        font-size: 1.3rem;
+        font-weight: 700;
+    }
+
+    .full-width-chart {
+        grid-column: 1 / -1;
+    }
+
+    canvas {
+        max-height: 300px !important;
+    }
+
+    /* Cute animations */
+    @keyframes bounce {
+        0%, 20%, 60%, 100% {
+            transform: translateY(0);
+        }
+        40% {
+            transform: translateY(-10px);
+        }
+        80% {
+            transform: translateY(-5px);
+        }
+    }
+
+    .card:hover .card-icon {
+        animation: bounce 0.6s ease;
+    }
+
+    /* Icon color variations */
+    .icon-green { background: linear-gradient(135deg, #10b981, #059669) !important; }
+    .icon-yellow { background: linear-gradient(135deg, #f59e0b, #d97706) !important; }
+    .icon-blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important; }
+    .icon-red { background: linear-gradient(135deg, #ef4444, #dc2626) !important; }
+    .icon-purple { background: linear-gradient(135deg, #8b5cf6, #7c3aed) !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>✨ Dashboard Analytics <span class="cute-emoji">🎯</span></h1>
+    <p>Your business insights at a glance</p>
+</div>
+
+
+
+<div class="dashboard-cards">
+    <div class="card">
+        <div class="card-icon"><i class="fas fa-users"></i></div>
+        <div class="card-title">Total Users <span class="cute-emoji">👥</span></div>
+        <div class="card-value">{{ total_users }}</div>
+    </div>
+
+    <div class="card">
+        <div class="card-icon icon-green"><i class="fas fa-user-check"></i></div>
+        <div class="card-title">Active Users <span class="cute-emoji">✨</span></div>
+        <div class="card-value">{{ active_users }}</div>
+    </div>
+
+    <div class="card">
+        <div class="card-icon icon-yellow"><i class="fas fa-user-shield"></i></div>
+        <div class="card-title">Superusers <span class="cute-emoji">👑</span></div>
+        <div class="card-value">{{ superusers }}</div>
+    </div>
+
+    <div class="card">
+        <div class="card-icon icon-blue"><i class="fas fa-building"></i></div>
+        <div class="card-title">Total Property <span class="cute-emoji">🏢</span></div>
+        <div class="card-value">{{ total_property }}</div>
+    </div>
+
+    <div class="card">
+        <div class="card-icon icon-green"><i class="fas fa-check-circle"></i></div>
+        <div class="card-title">Active Property <span class="cute-emoji">🟢</span></div>
+        <div class="card-value">{{ active_properties }}</div>
+    </div>
+
+    <div class="card">
+        <div class="card-icon icon-red"><i class="fas fa-handshake"></i></div>
+        <div class="card-title">Sold Property <span class="cute-emoji">💼</span></div>
+        <div class="card-value">{{ sold_properties }}</div>
+    </div>
+
+    <div class="card">
+        <div class="card-icon icon-purple"><i class="fas fa-money-check-alt"></i></div>
+        <div class="card-title">Total Payment <span class="cute-emoji">💰</span></div>
+        <div class="card-value">NPR {{ total_payment }}</div>
+    </div>
+</div>
+<div class="export-buttons">
+    <button class="export-btn excel" onclick="exportToExcel()">
+        <i class="fas fa-file-excel"></i>
+        Export Excel
+    </button>
+    <button class="export-btn pdf" onclick="exportToPDF()">
+        <i class="fas fa-file-pdf"></i>
+        Export PDF
+    </button>
+</div>
+
+<div class="loading" id="loading">
+    <i class="fas fa-spinner fa-spin"></i> Generating export...
+</div>
+
+<div class="stats-summary">
+    <h3>📊 Quick Overview</h3>
+    <p>Managing <strong>{{ total_property }}</strong> properties with <strong>{{ total_users }}</strong> users</p>
+</div>
+<div class="charts-section">
+    <div class="chart-container">
+        <h3 class="chart-title">🏠 Property Status</h3>
+        <canvas id="propertyChart"></canvas>
+    </div>
+
+    <div class="chart-container">
+        <h3 class="chart-title">👥 User Roles</h3>
+        <canvas id="userChart"></canvas>
+    </div>
+
+
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script id="monthly-posts-data" type="application/json">{{ monthly_post_data_json|safe }}</script>
+<script id="monthly-payments-data" type="application/json">{{ monthly_payment_data_json|safe }}</script>
+<script id="payment-details-data" type="application/json">{{ payment_details_json|safe }}</script>
+<script id="recent-posts-data" type="application/json">{{ recent_posts_json|safe }}</script>
+
+<script>
+    const dashboardData = {
+        totalUsers: {{ total_users|default:0 }},
+        activeUsers: {{ active_users|default:0 }},
+        superusers: {{ superusers|default:0 }},
+        staffUsers: {{ staff_users|default:0 }},
+        totalProperty: {{ total_property|default:0 }},
+        activeProperties: {{ active_properties|default:0 }},
+        soldProperties: {{ sold_properties|default:0 }},
+        totalPayment: {{ total_payment|default:0 }}
+    };
+
+    const monthlyPosts = JSON.parse(document.getElementById('monthly-posts-data').textContent);
+    const monthlyPayments = JSON.parse(document.getElementById('monthly-payments-data').textContent);
+    const paymentDetails = JSON.parse(document.getElementById('payment-details-data').textContent);
+    const recentPosts = JSON.parse(document.getElementById('recent-posts-data').textContent);
+
+    function formatYearMonth(dateString) {
+        const d = new Date(dateString);
+        return d.toISOString().slice(0, 7);
+    }
+
+    const propertyData = {
+        labels: ["Active", "Sold"],
+        datasets: [{
+            label: "Properties",
+            data: [dashboardData.activeProperties, dashboardData.soldProperties],
+            backgroundColor: [
+                'rgba(16, 185, 129, 0.8)',
+                'rgba(239, 68, 68, 0.8)'
+            ],
+            borderColor: [
+                'rgba(16, 185, 129, 1)',
+                'rgba(239, 68, 68, 1)'
+            ],
+            borderWidth: 2,
+            hoverOffset: 10
+        }]
+    };
+
+    const propertyConfig = {
+        type: 'doughnut',
+        data: propertyData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { padding: 20, font: { family: 'Segoe UI' } }
+                },
+                title: { display: true, text: 'Property Status Distribution', font: { size: 16 } }
+            },
+            cutout: '60%'
+        }
+    };
+
+    const userData = {
+        labels: ["Superusers", "Staff Users", "Active Users"],
+        datasets: [{
+            label: "Users",
+            data: [dashboardData.superusers, dashboardData.staffUsers, dashboardData.activeUsers],
+            backgroundColor: [
+                'rgba(245, 158, 11, 0.8)',
+                'rgba(59, 130, 246, 0.8)',
+                'rgba(16, 185, 129, 0.8)'
+            ],
+            borderColor: [
+                'rgba(245, 158, 11, 1)',
+                'rgba(59, 130, 246, 1)',
+                'rgba(16, 185, 129, 1)'
+            ],
+            borderWidth: 2,
+            borderRadius: 8,
+            borderSkipped: false
+        }]
+    };
+
+    const userConfig = {
+        type: 'bar',
+        data: userData,
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                title: { display: true, text: 'User Role Breakdown', font: { size: 16 } }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { precision: 0 },
+                    grid: { color: 'rgba(0, 0, 0, 0.1)' }
+                },
+                x: { grid: { display: false } }
+            }
+        }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+        new Chart(document.getElementById("propertyChart"), propertyConfig);
+        new Chart(document.getElementById("userChart"), userConfig);
+    });
+
+    function showLoading() {
+        const loading = document.getElementById('loading');
+        if (loading) loading.style.display = 'block';
+    }
+
+    function hideLoading() {
+        const loading = document.getElementById('loading');
+        if (loading) loading.style.display = 'none';
+    }
+
+    function exportToExcel() {
+        showLoading();
+        setTimeout(() => {
+            const wb = XLSX.utils.book_new();
+
+            const createStyledCell = (value, bold = false, bgColor = null, align = 'center') => {
+                return {
+                    v: value,
+                    s: {
+                        font: { bold: bold },
+                        alignment: { horizontal: align },
+                        fill: bgColor ? { fgColor: { rgb: bgColor } } : undefined,
+                        border: {
+                            top: { style: "thin", color: { auto: 1 } },
+                            right: { style: "thin", color: { auto: 1 } },
+                            bottom: { style: "thin", color: { auto: 1 } },
+                            left: { style: "thin", color: { auto: 1 } }
+                        }
+                    }
+                };
+            };
+
+            const summaryData = [
+                [createStyledCell('Dashboard Report - ' + new Date().toLocaleDateString(), true, 'B8CCE4')],
+                [''],
+                [createStyledCell('Metric', true, '4F81BD'), createStyledCell('Value', true, '4F81BD')],
+                [createStyledCell('Total Users'), createStyledCell(dashboardData.totalUsers)],
+                [createStyledCell('Active Users'), createStyledCell(dashboardData.activeUsers)],
+                [createStyledCell('Superusers'), createStyledCell(dashboardData.superusers)],
+                [createStyledCell('Staff Users'), createStyledCell(dashboardData.staffUsers)],
+                [createStyledCell('Total Properties'), createStyledCell(dashboardData.totalProperty)],
+                [createStyledCell('Active Properties'), createStyledCell(dashboardData.activeProperties)],
+                [createStyledCell('Sold Properties'), createStyledCell(dashboardData.soldProperties)],
+                [createStyledCell('Total Payment'), createStyledCell('NPR ' + dashboardData.totalPayment.toLocaleString())]
+            ];
+
+            const summarySheet = XLSX.utils.aoa_to_sheet(summaryData);
+            summarySheet['!cols'] = [{ wch: 25 }, { wch: 20 }];
+            XLSX.utils.book_append_sheet(wb, summarySheet, 'Summary');
+
+            const postsData = [
+                [createStyledCell('Month', true, 'F79646'), createStyledCell('Post Count', true, 'F79646')],
+            ];
+            monthlyPosts.forEach(p =>
+                postsData.push([createStyledCell(formatYearMonth(p.month)), createStyledCell(p.total || 0)])
+            );
+            const postsSheet = XLSX.utils.aoa_to_sheet(postsData);
+            postsSheet['!cols'] = [{ wch: 20 }, { wch: 15 }];
+            XLSX.utils.book_append_sheet(wb, postsSheet, 'Monthly Posts');
+
+            const paymentsData = [
+                [createStyledCell('Month', true, '9BBB59'), createStyledCell('Total Amount', true, '9BBB59')],
+            ];
+            monthlyPayments.forEach(p =>
+                paymentsData.push([createStyledCell(formatYearMonth(p.month)), createStyledCell('NPR ' + (p.total ? p.total.toLocaleString() : '0'))])
+            );
+            const paymentsSheet = XLSX.utils.aoa_to_sheet(paymentsData);
+            paymentsSheet['!cols'] = [{ wch: 20 }, { wch: 20 }];
+            XLSX.utils.book_append_sheet(wb, paymentsSheet, 'Monthly Payments');
+
+            const paymentDetailsData = [[
+                'Transaction ID', 'User', 'Amount', 'Status', 'Purpose', 'Category', 'Date'
+            ].map(h => createStyledCell(h, true, '00B0F0'))];
+
+            paymentDetails.forEach(p => {
+                paymentDetailsData.push([
+                    createStyledCell(p.transaction_id),
+                    createStyledCell(p.user__username),
+                    createStyledCell('NPR ' + p.amount.toLocaleString()),
+                    createStyledCell(p.status),
+                    createStyledCell(p.purpose),
+                    createStyledCell(p.category),
+                    createStyledCell(new Date(p.created_at).toLocaleString())
+                ]);
+            });
+            const paymentDetailsSheet = XLSX.utils.aoa_to_sheet(paymentDetailsData);
+            paymentDetailsSheet['!cols'] = Array(7).fill({ wch: 20 });
+            XLSX.utils.book_append_sheet(wb, paymentDetailsSheet, 'Payment Details');
+
+            const recentPostData = [[
+                'ID', 'Transaction UUID', 'Posted By', 'Purpose', 'Category',
+                'Title', 'Description', 'Address', 'Latitude', 'Longitude',
+                'Size', 'Size Unit', 'Price', 'Active Status', 'Sold Status', 'Posted At'
+            ].map(h => createStyledCell(h, true, 'C0504D'))];
+
+            recentPosts.forEach(p => {
+                recentPostData.push([
+                    createStyledCell(p.id),
+                    createStyledCell(p.transaction_uuid),
+                    createStyledCell(p.user__username),
+                    createStyledCell(p.purpose),
+                    createStyledCell(p.category),
+                    createStyledCell(p.title),
+                    createStyledCell(p.description ? (p.description.length > 100 ? p.description.substring(0, 97) + '...' : p.description) : ''),
+                    createStyledCell(p.address),
+                    createStyledCell(p.latitude || ''),
+                    createStyledCell(p.longitude || ''),
+                    createStyledCell(p.size || ''),
+                    createStyledCell(p.size_unit || ''),
+                    createStyledCell('NPR ' + p.price.toLocaleString()),
+                    createStyledCell(p.active_status ? 'Active' : 'Inactive'),
+                    createStyledCell(p.sold_status ? 'Sold' : 'Available'),
+                    createStyledCell(new Date(p.posted_at).toLocaleString())
+                ]);
+            });
+
+            const recentPostsSheet = XLSX.utils.aoa_to_sheet(recentPostData);
+            recentPostsSheet['!cols'] = Array(16).fill({ wch: 20 });
+            XLSX.utils.book_append_sheet(wb, recentPostsSheet, 'Recent Posts');
+
+            XLSX.writeFile(wb, 'dashboard_report_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+            hideLoading();
+        }, 1000);
+    }
+
+    function exportToPDF() {
+        showLoading();
+        setTimeout(() => {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            let y = 30;
+
+            doc.setFontSize(20);
+            doc.setTextColor(0, 102, 204);
+            doc.text('Dashboard Report', 20, y);
+            y += 10;
+
+            doc.setFontSize(12);
+            doc.setTextColor(100);
+            doc.text('Generated: ' + new Date().toLocaleDateString(), 20, y += 15);
+
+            doc.setFontSize(14);
+            doc.setTextColor(0);
+            doc.text('Key Metrics', 20, y += 20);
+
+            const metrics = [
+                ['Total Users', dashboardData.totalUsers],
+                ['Active Users', dashboardData.activeUsers],
+                ['Superusers', dashboardData.superusers],
+                ['Staff Users', dashboardData.staffUsers],
+                ['Total Properties', dashboardData.totalProperty],
+                ['Active Properties', dashboardData.activeProperties],
+                ['Sold Properties', dashboardData.soldProperties],
+                ['Total Payment', 'NPR ' + dashboardData.totalPayment.toLocaleString()]
+            ];
+
+            y += 10;
+            doc.setFontSize(11);
+            metrics.forEach(([label, value]) => {
+                doc.text(`${label}:`, 25, y);
+                doc.text(String(value), 100, y);
+                y += 8;
+            });
+
+            y += 10;
+            doc.setFontSize(10);
+            doc.setTextColor(80);
+            doc.text('For detailed monthly data and payments, use the Excel export.', 25, y);
+
+            doc.save('dashboard_report_' + new Date().toISOString().slice(0, 10) + '.pdf');
+            hideLoading();
+        }, 1000);
+    }
+</script>
+
+
+{% endblock %}
+
+<!--/////////////////////////////////////////////////////////////////////////////////
+  this is the closing div for the main.div which is located on the nav+side.html
+  !! keep as it is otherwise it will change in css 
+\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\-->
+</div>
